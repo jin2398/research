@@ -1,4 +1,4 @@
-.venv
+.venv*
 **/__pycache__
 .pytest_cache
 .git
@@ -9,3 +9,5 @@ tests
 *.bat
 .DS_Store
 Icon*
+work
+environment_snapshots
