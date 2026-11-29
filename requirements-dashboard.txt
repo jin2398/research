@@ -5,3 +5,4 @@ numpy==2.5.4
 requests==2.34.2
 pillow==13.0.0
 PyYAML==6.0.3
+filelock>=3.16,<4        # CT 파일 잠금 (ct_monitor, ct_ingest, ct_cycle)

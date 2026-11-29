@@ -14,7 +14,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY src ./src
 COPY config ./config
 COPY scripts ./scripts
-COPY ct_monitor.py ./
+COPY ct_*.py ./
 # data/, artifacts/, docs/ 는 용량이 커서 docker-compose 볼륨으로 연결한다.
 
 EXPOSE 8000

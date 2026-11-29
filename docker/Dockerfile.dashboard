@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir -r requirements-dashboard.txt
 COPY src ./src
 COPY config ./config
 COPY .streamlit ./.streamlit
-COPY ct_monitor.py codisay_preview.html run_storefront.py ./
+COPY ct_*.py codisay_preview.html run_storefront.py ./
 
 EXPOSE 8501
 CMD ["streamlit", "run", "src/dashboard/app.py", "--server.address=0.0.0.0", \
