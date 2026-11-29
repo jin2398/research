@@ -34,3 +34,6 @@ artifacts/ct_prepare_checks/
 data/ct_training_logs.csv
 work/
 *.bak
+
+# 시연용 상품 썸네일 (scripts/make_thumbnails.py 로 생성, 약 1~1.5GB)
+data/product_images/
