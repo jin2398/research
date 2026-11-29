@@ -25,6 +25,7 @@ from PIL.Image import Image as PILImage
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from redis.exceptions import RedisError
 
@@ -102,8 +103,14 @@ async def lifespan(_: FastAPI):
     yield
 
 
+class UTF8JSONResponse(JSONResponse):
+    """charset을 명시해 Safari 등에서 응답의 한글이 깨지지 않게 한다."""
+
+    media_type = "application/json; charset=utf-8"
+
+
 app = FastAPI(title="RE:SEARCH Multimodal Search & Recommendation API",
-              version="1.0.0", lifespan=lifespan)
+              version="1.0.0", lifespan=lifespan, default_response_class=UTF8JSONResponse)
 # 로컬 개발용: Streamlit iframe(쇼핑 화면)이 브라우저에서 직접 호출한다.
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "POST"],
                    allow_headers=["*"])
