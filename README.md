@@ -4,6 +4,55 @@
 **Multi-Stage 개인화 추천 API**, 그리고 품질·A/B·재학습(CT)을 보는 **대시보드**를
 `docker compose up` 한 번으로 실행합니다.
 
+## 프로젝트 소개
+
+"이 옷과 비슷한 상품 찾기", "나에게 맞는 상품 추천"은 패션 커머스의 핵심 기능입니다.
+이 프로젝트는 두 기능을 실제 서비스 구조 그대로 로컬에서 끝까지 구현한 패션 쇼핑 시스템 **코디세이(CodiSay)** 입니다.
+
+- **검색:** 사진 한 장, 검색어, 또는 둘을 함께 넣으면 CLIP이 텍스트와 이미지를 같은 벡터 공간에 놓고
+  FAISS로 약 7만 개 상품 중 비슷한 상품을 찾습니다.
+- **추천:** 수만 개 상품을 한 번에 정렬하지 않고, 대형 서비스처럼 **후보 생성 → 정렬 → 재정렬** 3단계로
+  나눠 사용자별 Top-N을 수십 ms 안에 만듭니다. 방금 클릭한 상품도 다음 추천에 바로 반영됩니다.
+- **운영:** 가상 고객 시뮬레이터가 행동 로그를 계속 만들고, A/B 테스트로 추천 전략을 비교하며,
+  성능이 떨어지거나 로그가 쌓이면 재학습을 트리거합니다.
+
+상품 데이터는 H&M 패션 데이터셋(카테고리 3단계, 색상·무늬 속성, 상품 이미지)을 기반으로 하고,
+행동 로그는 6가지 페르소나의 고객 1만 명이 만든 100만 건을 시뮬레이터로 생성했습니다.
+
+## 주요 기능
+
+| 기능 | 내용 |
+|---|---|
+| 🔍 멀티모달 검색 | 텍스트 · 이미지 · 텍스트+이미지(하이브리드) 검색. 텍스트는 BM25 + CLIP 순위 결합과 색상·무늬·카테고리 매칭, 이미지는 CLIP + FAISS HNSW 후보를 v9 재정렬 |
+| 🎯 Stage 1 후보 생성 | Two-Tower(User/Item Tower) 모델. 상품 벡터는 오프라인에서 계산해 FAISS에 저장하고, 요청 시 User Tower만 실행해 후보 300개를 수 ms 안에 추출 |
+| 📊 Stage 2 정렬 | DeepFM이 User · Item · Cross · Context 피처로 클릭 확률(CTR/CVR)을 예측해 정렬. 설정 한 줄로 유사도순 · 최신순 · 인기순 전략 교체 |
+| 🔀 Stage 3 재정렬 | 같은 카테고리 3연속 금지, 신상품(7일 이내) 노출 보장, MAB(UCB) 탐색 슬롯, 신규 사용자는 인기 · 트렌딩 상품으로 대체 |
+| ⚡ 세션 실시간 추천 | GRU 세션 인코더가 현재 세션 클릭으로 단기 관심을 만들고, User Tower의 장기 선호와 결합 |
+| 🗄️ Feature Store | Redis에 사용자별 최근 조회 · 클릭 저장 (조회 p95 1ms 미만) |
+| 👥 행동 시뮬레이터 | 트렌드세터 · 실용주의자 · 가성비추구 · 브랜드충성 · 충동구매 · 신중탐색 6개 페르소나. 비율 · 행동 확률은 `config/simulator.yaml`로 변경 |
+| 🧪 A/B 테스트 | 두 전략의 전환율 비교, 두 비율 Z-test p-value, 95% 신뢰구간, 리포트 다운로드 |
+| 🔄 Continuous Training | HitRate@50 감시와 알림, 신규 로그 1만 건마다 재학습 트리거, 결과 검증 후 모델 버전 갱신 |
+| 📈 대시보드 | 쇼핑 화면, 검색 품질(MRR · NDCG), 추천 성능(HitRate · Coverage), A/B, CT 상태 시각화 |
+
+## 사용 기술
+
+| 분야 | 기술 |
+|---|---|
+| 언어 · 학습 | Python 3.12, PyTorch 2 (CPU 동작, GPU 선택) |
+| 멀티모달 인코딩 | Hugging Face Transformers, CLIP (`openai/clip-vit-base-patch32`), ONNX Runtime(선택) |
+| 벡터 검색 | FAISS (HNSW) — 검색 인덱스 · Two-Tower 후보 인덱스 |
+| 텍스트 검색 | BM25 (직접 구현) + RRF 순위 결합 |
+| 추천 모델 | Two-Tower, DeepFM, GRU 세션 인코더 (PyTorch 직접 구현), UCB · Epsilon-Greedy MAB |
+| 서빙 | FastAPI, Uvicorn, Pydantic |
+| Feature Store | Redis 7 (redis-py) |
+| 대시보드 | Streamlit |
+| 통계 · 데이터 | pandas, NumPy, SciPy (Z-test, Newcombe–Wilson 신뢰구간) |
+| 인프라 | Docker, Docker Compose (redis · api · dashboard · simulator 4개 컨테이너) |
+| 테스트 | pytest (API 응답 규격, Re-ranking 규칙, Feature Store 속도, A/B 통계, CT 등) |
+
+설정값(하이퍼파라미터, 경로, 전략)은 모두 `config/*.yaml`, `config/ct.json`으로 분리되어 있고
+시뮬레이터 · 데이터 분할 · 모델 학습은 `random_seed: 42`를 사용합니다.
+
 ## 1. 빠른 실행
 
 필요한 것: Docker Desktop (메모리 4GB 이상 할당)
@@ -220,6 +269,41 @@ Docker Desktop(Linux arm64 VM, CPU 8 / 메모리 4GB), HTTP 요청 전체 시간
 ```bash
 docker compose exec api python scripts/benchmark_api.py --calls 100 --save
 ```
+
+### 결과 예시
+
+<!-- TODO: 시연 스크린샷(검색 3종, 추천, 대시보드 품질·A/B·CT 탭)을 docs/images/에 추가 -->
+
+**추천 API** — `GET /api/recommend?user_id=U00001&top_n=10` 실제 응답 (상품 일부 생략, `docs/guides/README_STAGE12.md`)
+
+```json
+{
+  "user_id": "U00001",
+  "recommendations": [
+    {"product_id": "0730361001", "score": 0.494185, "reason": "ranking", "is_exploration": false},
+    {"product_id": "0629381002", "score": 0.6, "reason": "new_arrival", "is_exploration": false},
+    {"product_id": "0581363001", "score": 0.001987, "reason": "mab_exploration", "is_exploration": true}
+  ],
+  "pipeline_latency": {"candidate_ms": 2.052, "ranking_ms": 1.565, "reranking_ms": 7.12, "total_ms": 10.737},
+  "session_context": {"recent_clicks": ["0545263002", "0780955001", "0719109001", "0751720001", "0751720001"],
+                      "session_interest": "원피스"},
+  "cold_start": false,
+  "candidate_count": 320
+}
+```
+
+- 탐색 슬롯(`is_exploration: true`)과 신상품(`new_arrival`)이 목록마다 들어갑니다.
+  같은 카테고리 3연속은 test 8,054개 목록에서 0건입니다.
+- `pipeline_latency`는 모델 처리 시간입니다. HTTP·Redis를 포함한 API 응답 시간은 위 표의 추천 API p95를 보세요.
+
+**A/B 테스트** — 대시보드 A/B 탭 검증 결과 (기능 검증용 합성 데이터, `docs/ab_validation_report.md`)
+
+| 그룹 | 사용자 | 전환 | CVR |
+|---|---|---|---|
+| Control | 1,000 | 100 | 10.0% |
+| Treatment | 1,000 | 130 | 13.0% |
+
+Lift +30%, 양측 Z-test p-value ≈ 0.035 (< 0.05, 유의), 전환율 차이 95% CI ≈ [+0.20%p, +5.81%p]
 
 ## 6. 로컬 개발 · 테스트
 
