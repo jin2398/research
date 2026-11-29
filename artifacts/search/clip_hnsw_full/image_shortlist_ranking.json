@@ -1,0 +1,15 @@
+{
+  "validated": true,
+  "settings": {
+    "weight": 0.22,
+    "coverage": 0.065,
+    "reserve": 0,
+    "concentration": 0.035,
+    "extra_groups": 4
+  },
+  "model_sha256": "2b41f6b75d17a39ce37e6550cdffe336ef3a4c0897c1f993ab18f95a154cf395",
+  "manifest_sha256": "6b8286e946fa8b0f0cfca349a876afa7d66dfaf251849098721295118abb8859",
+  "baseline_sha256": "68464afb4805f599307ea0c3d44ef36a1cc0e3f5171d0557a16e245fd2106488",
+  "quality_sha256": "02cf40d5c4c541961f2b9358fcc43bf7b8cd46f16484e459f972e401b2471382",
+  "http_sha256": "4d4b2abdf1c6d2cc3c0a43abec85db46625e70c86086d129fbf31c94c38bf7ce"
+}

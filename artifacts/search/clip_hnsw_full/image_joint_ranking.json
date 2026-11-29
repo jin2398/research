@@ -1,0 +1,14 @@
+{
+  "validated": true,
+  "settings": {
+    "blend": 0.035,
+    "margin": 0.0,
+    "diversity": 0.014,
+    "protection": 0
+  },
+  "model_sha256": "9dec2dcd5a686bec71f1e95909c894f56800824553a860511c4e50ef66cc8a9e",
+  "manifest_sha256": "7d1b1f46d947c90dd8bacedad14e246328369670fb971494b9f49b227dd711ac",
+  "baseline_sha256": "74dc2277031d2bdbe296ec125fb102d9af7df6072788034b9621eae392133394",
+  "quality_sha256": "66c6cb80bfc389a7fa133e6ae0a616d0f145b265ee9bf7fdbc52d2502518d6a7",
+  "http_sha256": "e662c6b9cb6e616d07829d664a625d47a6ebd3eefd44bdee33b149c1acf72a2c"
+}

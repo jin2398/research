@@ -10,14 +10,13 @@ from dataclasses import asdict
 from pathlib import Path
 from time import perf_counter
 
-from src.evaluation.metrics import evaluate_rankings
+from src.evaluation.search_metrics import evaluate_rankings
 
-from .bm25 import BM25Index
 from .catalog import load_catalog
 from .clip_faiss import ClipFaissSearch, SearchConfig
-from .query_text import normalize_query_text
 from .relevance import AttributeRelevance, search_queries
-from .text_fusion import AttributeMatcher, FusionSettings, fuse_rankings
+from .text_fusion import FusionSettings, fuse_rankings
+from .runtime import RUNTIME_VERSION, TextSearchRuntime
 
 
 class TextRankers:
@@ -28,8 +27,9 @@ class TextRankers:
         products, _ = load_catalog(config.products_csv, config.features_csv, config.image_root)
         if [product.product_id for product in products] != self.ids:
             raise ValueError("Experiment requires the full saved index and its matching catalog")
-        self.bm25 = BM25Index(products)
-        self.attributes = AttributeMatcher(products)
+        self.runtime = TextSearchRuntime(self.engine)
+        self.bm25 = self.runtime.bm25
+        self.attributes = self.runtime.attributes
         self.judgments = AttributeRelevance(products)
         self.normalize = config.normalize_korean_text
 
@@ -38,21 +38,13 @@ class TextRankers:
         return [row["product_id"] for row in self.engine.products]
 
     def lexical_query(self, query: str) -> str:
-        return normalize_query_text(query) if self.normalize else query
+        return self.runtime.lexical_query(query)
 
     def rank(self, query: str, method: str, settings: FusionSettings | None = None) -> list[str]:
-        lexical = self.lexical_query(query)
-        if method == "bm25":
-            return self.bm25.search(lexical, 10)
-        if method == "clip":
-            return [row["product_id"] for row in self.engine.search(query)["results"]]
-        if method != "fusion" or settings is None:
+        if method == "fusion" and settings is None:
             raise ValueError("Choose bm25, clip, or fusion with settings")
-        bm25 = self.bm25.search(lexical, settings.depth)
-        clip = ([row["product_id"] for row in self.engine.search(query, top_k=settings.depth)["results"]]
-                if settings.clip_weight else [])
-        penalties = self.attributes.penalties(lexical, bm25 + clip) if settings.match_attributes else None
-        return fuse_rankings(bm25, clip, settings, penalties)
+        return [pid for pid, _ in self.runtime.rank(query, method="attribute_fusion" if method == "fusion" else method,
+                                                    settings=settings)]
 
     def prepare(self, texts: list[str], depths: set[int], batch_size: int) -> dict:
         ids = self.ids
@@ -96,8 +88,9 @@ def evaluate_split(rankers: TextRankers, split: Path,
     for family, variants in candidates.items():
         scores = []
         for setting in variants:
-            ranked = {text: fuse_rankings(prepared["bm25"][text], prepared["clip"][setting.depth][text],
-                                         setting, prepared["penalties"][text]) for text in texts}
+            ranked = {text: (rankers.rank(text, "fusion", setting) if setting.match_attributes else
+                            fuse_rankings(prepared["bm25"][text], prepared["clip"][setting.depth][text],
+                                          setting, prepared["penalties"][text])) for text in texts}
             scores.append({"settings": asdict(setting), "metrics": metrics(ranked)})
         scores.sort(key=lambda entry: (entry["metrics"]["ndcg_at_10"], entry["metrics"]["mrr"]), reverse=True)
         results[family] = scores
@@ -129,7 +122,9 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("config/search_full.yaml"))
     parser.add_argument("--validation", type=Path, default=Path("data/splits/valid.csv"))
     parser.add_argument("--test", type=Path, default=Path("data/splits/test.csv"))
-    parser.add_argument("--output", type=Path, default=Path("docs/search_text_fusion.json"))
+    parser.add_argument("--output", type=Path, default=Path("docs/search_runtime_current_v1.json"))
+    parser.add_argument("--frozen-settings", type=Path,
+                        help="Replay validation-selected settings without retuning")
     args = parser.parse_args()
     if args.validation.resolve() == args.test.resolve():
         parser.error("Validation and test must be separate")
@@ -143,14 +138,23 @@ def main() -> None:
             for weight in (0.05, 0.15, 0.3, 0.5):
                 candidates["rank_fusion"].append(FusionSettings(depth, weight, constant, False))
                 candidates["attribute_fusion"].append(FusionSettings(depth, weight, constant, True))
-    validation = evaluate_split(rankers, args.validation, candidates, config.batch_size)
-    selected = {name: FusionSettings(**scores[0]["settings"])
-                for name, scores in validation["rankers"].items()}
+    if args.frozen_settings:
+        previous = json.loads(args.frozen_settings.read_text(encoding="utf-8-sig"))
+        selected = {name: FusionSettings(**scores[0]["settings"])
+                    for name, scores in previous["validation"]["rankers"].items()}
+        validation = {"selection_source": str(args.frozen_settings), "retuned": False}
+    else:
+        validation = evaluate_split(rankers, args.validation, candidates, config.batch_size)
+        selected = {name: FusionSettings(**scores[0]["settings"])
+                    for name, scores in validation["rankers"].items()}
     print("Validation selection locked; evaluating on the test split", flush=True)
     test = evaluate_split(rankers, args.test, {name: [value] for name, value in selected.items()}, config.batch_size)
     print("Measuring warmed text rankers on 100 unique test queries", flush=True)
     timings = benchmark(rankers, args.test, selected)
     report = {
+        "runtime_version": RUNTIME_VERSION,
+        "dataset_version": "v1_synthetic_attribute_queries",
+        "lexical_fields": ["name", "category_small", "color", "pattern"],
         "catalog_size": rankers.engine.index.ntotal,
         "judgment": "same category_small and every explicitly queried color/pattern",
         "query_inputs": "search_query only; no event labels or target product IDs in the ranker",

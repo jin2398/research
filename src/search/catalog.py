@@ -1,67 +1,117 @@
-"""Lightweight catalog compatibility layer for the supplied CLIP/search update.
+"""Join the product metadata, synthetic prices, and local image files.
 
-The included full index can be searched without any CSVs: this module is mainly
-for the types used by the original search code and future full-index rebuilding.
+The simulator's product features cover only its eligible adult products.  The
+search catalog uses the intersection of all three inputs so every indexed
+product has an image and the required API price field.
 """
+
 from __future__ import annotations
+
+import csv
 from dataclasses import dataclass
 from pathlib import Path
-import csv
 
-@dataclass(slots=True)
+
+@dataclass(frozen=True, slots=True)
 class CatalogItem:
     product_id: str
     name: str
     price: int
+    image_path: Path
     category_small: str
     color: str
     pattern: str
-    image_path: Path
+    description: str
 
-@dataclass(slots=True)
+    @property
+    def search_text(self) -> str:
+        return " ".join(
+            part for part in (
+                self.name,
+                self.category_small,
+                self.color,
+                self.pattern,
+                self.description,
+            ) if part
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class CatalogStats:
-    product_rows: int = 0
-    feature_rows: int = 0
-    missing_features: int = 0
-    missing_images: int = 0
-    included: int = 0
+    product_rows: int
+    feature_rows: int
+    missing_features: int
+    missing_images: int
+    included: int
 
 
-def load_catalog(products_csv: Path, features_csv: Path, image_root: Path,
-                 limit: int | None = None) -> tuple[list[CatalogItem], CatalogStats]:
-    """Read a typical product/features table; not needed for the prebuilt index.
+def image_path_for(image_root: Path, image_filename: str) -> Path:
+    """H&M images are stored under the first three filename characters."""
+    filename = Path(image_filename).name
+    if len(filename) < 4 or filename != image_filename:
+        raise ValueError(f"Invalid image filename: {image_filename!r}")
+    return image_root / filename[:3] / filename
 
-    The team must provide the original CSVs and images before rerunning an index
-    build or offline evaluation. These CSV columns may need adaptation if their
-    upstream schema differs.
+
+def load_catalog(
+    products_csv: Path,
+    features_csv: Path,
+    image_root: Path,
+    *,
+    limit: int | None = None,
+) -> tuple[list[CatalogItem], CatalogStats]:
+    """Load only products with a price and an existing local image.
+
+    ``limit`` is for a reproducible smoke run; it selects the first usable
+    products in the source CSV order.  Full runs leave it unset.
     """
-    products_csv, features_csv, image_root = map(Path, (products_csv, features_csv, image_root))
-    if not products_csv.is_file() or not features_csv.is_file():
-        raise FileNotFoundError('인덱스 재생성에는 data/products.csv 및 data/product_features.csv가 필요합니다.')
-    with features_csv.open(encoding='utf-8-sig', newline='') as file:
-        feats = {str(row.get('product_id') or row.get('article_id') or ''): row for row in csv.DictReader(file)}
-    result: list[CatalogItem] = []
-    stats = CatalogStats(feature_rows=len(feats))
-    with products_csv.open(encoding='utf-8-sig', newline='') as file:
-        for row in csv.DictReader(file):
-            stats.product_rows += 1
-            pid = str(row.get('product_id') or row.get('article_id') or '').strip()
-            feat = feats.get(pid)
-            if not pid or feat is None:
-                stats.missing_features += 1
+    if limit is not None and limit < 1:
+        raise ValueError("limit must be positive")
+
+    features: dict[str, int] = {}
+    feature_rows = 0
+    with features_csv.open(encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            feature_rows += 1
+            product_id = row["article_id"]
+            if product_id in features:
+                raise ValueError(f"Duplicate feature ID: {product_id}")
+            features[product_id] = int(row["price"])
+
+    products: list[CatalogItem] = []
+    product_rows = missing_features = missing_images = 0
+    seen_ids: set[str] = set()
+    with products_csv.open(encoding="utf-8-sig", newline="") as handle:
+        for row in csv.DictReader(handle):
+            product_rows += 1
+            product_id = row["article_id"]
+            if product_id in seen_ids:
+                raise ValueError(f"Duplicate product ID: {product_id}")
+            seen_ids.add(product_id)
+            price = features.get(product_id)
+            if price is None:
+                missing_features += 1
                 continue
-            path = image_root / (pid + '.jpg')
+            path = image_path_for(image_root, row["image_filename"])
             if not path.is_file():
-                stats.missing_images += 1
+                missing_images += 1
                 continue
-            raw = row.get('price') or feat.get('price') or '0'
-            try: price = int(float(raw))
-            except (ValueError, TypeError): price = 0
-            result.append(CatalogItem(pid,
-                str(row.get('name') or row.get('product_name') or feat.get('name') or pid), price,
-                str(feat.get('category_small') or feat.get('product_type_name') or ''),
-                str(feat.get('color') or ''), str(feat.get('pattern') or ''),path))
-            if limit is not None and len(result) >= limit:
-                break
-    stats.included = len(result)
-    return result, stats
+            if limit is None or len(products) < limit:
+                products.append(CatalogItem(
+                    product_id=product_id,
+                    name=row["product_name"],
+                    price=price,
+                    image_path=path,
+                    category_small=row["category_small"],
+                    color=row["color"],
+                    pattern=row["graphical_appearance"],
+                    description=row["detail_desc"],
+                ))
+
+    return products, CatalogStats(
+        product_rows=product_rows,
+        feature_rows=feature_rows,
+        missing_features=missing_features,
+        missing_images=missing_images,
+        included=len(products),
+    )

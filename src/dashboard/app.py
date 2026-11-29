@@ -8,14 +8,15 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-
 import streamlit as st
 import streamlit.components.v1 as components
+
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from src.dashboard.recommendation_views import render_recommendations
 from src.dashboard.storefront import storefront_html
 from src.dashboard.analytics_views import render_analytics
 
@@ -26,7 +27,9 @@ page = st.query_params.get('page', 'home')
 if isinstance(page, list):
     page=page[0] if page else 'home'
 
-if page in ('dashboard', 'experiments'):
+if page == 'recommendation':
+    render_recommendations()
+elif page in ('dashboard', 'experiments'):
     st.markdown("""<style>
       :root { color-scheme: light; }
       [data-testid="stAppViewContainer"] {background:#f8f6f4;color:#292624}

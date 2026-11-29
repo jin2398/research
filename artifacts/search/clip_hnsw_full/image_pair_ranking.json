@@ -1,0 +1,14 @@
+{
+  "validated": true,
+  "settings": {
+    "reserved": 10,
+    "blend": 0.03
+  },
+  "index_sha256": "36da86dae4da66adcc05f3ac52a7851fcf3aa45b9b7bed575ba681c01e8aa4a4",
+  "model_sha256": "af35596892d03a9174801988525ed30917235a544c0344b8259f3593dc655856",
+  "model_manifest_sha256": "1ecac8527509e5e1416af446c98c9bf9d0e49a933ce84c8c8dec164f1509838d",
+  "color_model_sha256": "db79c244e95627fd7bf0a88f91fcaed91dcfd692d13a4637670e9369c25ed505",
+  "color_model_manifest_sha256": "df9fe0a7ef8e6f302796398119c932dd9814e9bc26852176ff23eda43568680e",
+  "experiment_sha256": "04a35579ad97bcdc92f7f4f11d8affa04c24276b5bca0e935a7c45d0575cb085",
+  "http_sha256": "24124b58cc600f3cc62d713e89b780a2126110b75fec54099d3414ad4379c1d0"
+}

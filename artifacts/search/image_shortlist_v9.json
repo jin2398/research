@@ -1,0 +1,175 @@
+{
+  "training_families": 1884,
+  "monitor_families": 501,
+  "selected_epoch": {
+    "epoch": 31,
+    "validation_cross_entropy": 1.720361351966858,
+    "validation_top1": 0.5129740238189697
+  },
+  "curve": [
+    {
+      "epoch": 1,
+      "validation_cross_entropy": 2.0727710723876953,
+      "validation_top1": 0.5029940009117126
+    },
+    {
+      "epoch": 2,
+      "validation_cross_entropy": 1.9361380338668823,
+      "validation_top1": 0.49301397800445557
+    },
+    {
+      "epoch": 3,
+      "validation_cross_entropy": 1.8504434823989868,
+      "validation_top1": 0.5049900412559509
+    },
+    {
+      "epoch": 4,
+      "validation_cross_entropy": 1.809364914894104,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 5,
+      "validation_cross_entropy": 1.7824355363845825,
+      "validation_top1": 0.5069860219955444
+    },
+    {
+      "epoch": 6,
+      "validation_cross_entropy": 1.7670996189117432,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 7,
+      "validation_cross_entropy": 1.756953477859497,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 8,
+      "validation_cross_entropy": 1.7531201839447021,
+      "validation_top1": 0.5049900412559509
+    },
+    {
+      "epoch": 9,
+      "validation_cross_entropy": 1.7481907606124878,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 10,
+      "validation_cross_entropy": 1.740078330039978,
+      "validation_top1": 0.5069860219955444
+    },
+    {
+      "epoch": 11,
+      "validation_cross_entropy": 1.7395853996276855,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 12,
+      "validation_cross_entropy": 1.7374790906906128,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 13,
+      "validation_cross_entropy": 1.739156723022461,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 14,
+      "validation_cross_entropy": 1.7327412366867065,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 15,
+      "validation_cross_entropy": 1.73249351978302,
+      "validation_top1": 0.5129740238189697
+    },
+    {
+      "epoch": 16,
+      "validation_cross_entropy": 1.7317363023757935,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 17,
+      "validation_cross_entropy": 1.731575846672058,
+      "validation_top1": 0.514970064163208
+    },
+    {
+      "epoch": 18,
+      "validation_cross_entropy": 1.7265108823776245,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 19,
+      "validation_cross_entropy": 1.729251503944397,
+      "validation_top1": 0.5129740238189697
+    },
+    {
+      "epoch": 20,
+      "validation_cross_entropy": 1.7267829179763794,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 21,
+      "validation_cross_entropy": 1.7273519039154053,
+      "validation_top1": 0.5109780430793762
+    },
+    {
+      "epoch": 22,
+      "validation_cross_entropy": 1.7280957698822021,
+      "validation_top1": 0.5069860219955444
+    },
+    {
+      "epoch": 23,
+      "validation_cross_entropy": 1.724217176437378,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 24,
+      "validation_cross_entropy": 1.725753664970398,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 25,
+      "validation_cross_entropy": 1.7229197025299072,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 26,
+      "validation_cross_entropy": 1.7232718467712402,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 27,
+      "validation_cross_entropy": 1.7211517095565796,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 28,
+      "validation_cross_entropy": 1.7259248495101929,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 29,
+      "validation_cross_entropy": 1.7215641736984253,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 30,
+      "validation_cross_entropy": 1.7272944450378418,
+      "validation_top1": 0.5089820623397827
+    },
+    {
+      "epoch": 31,
+      "validation_cross_entropy": 1.720361351966858,
+      "validation_top1": 0.5129740238189697
+    },
+    {
+      "epoch": 32,
+      "validation_cross_entropy": 1.723698377609253,
+      "validation_top1": 0.5109780430793762
+    }
+  ],
+  "sampled_families": 2680,
+  "model_sha256": "2b41f6b75d17a39ce37e6550cdffe336ef3a4c0897c1f993ab18f95a154cf395",
+  "baseline_sha256": "68464afb4805f599307ea0c3d44ef36a1cc0e3f5171d0557a16e245fd2106488",
+  "partition": "v3 train families only, v7 attribute-calibration partition; new internal family monitor"
+}

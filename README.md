@@ -60,6 +60,8 @@ curl -X POST localhost:8000/api/search -F file=@query.jpg -F query_text="beige c
 
 - `top_k` 기본 10, 최대 100. 기존 UI 호환을 위해 `query_text` 대신 `query`도 받습니다.
 - 텍스트: BM25 + CLIP 순위 결합(RRF) + 속성(색상·패턴·카테고리) 매칭. 이미지/하이브리드: CLIP + FAISS HNSW.
+- 이미지 단독 검색은 FAISS 후보를 **v9 재정렬**(상품군 shortlist + 색상·속성 근거, `artifacts/search/image_shortlist_v9.*`)로
+  다시 정렬합니다. 응답의 `method`에 적용된 재정렬 방식이 표시됩니다.
 
 ### 개인화 추천 `GET /api/recommend?user_id=U00001&top_n=10`
 
@@ -127,8 +129,13 @@ src/
   simulator/               행동 로그 시뮬레이터
   dashboard/               Streamlit 대시보드, A/B 테스트 통계
   evaluation/              오프라인 평가 (MRR, NDCG, Recall, HitRate, Coverage)
-ct_monitor.py            Continuous Training 모니터 (성능 저하·로그 누적 → 재학습)
+ct_monitor.py            Continuous Training 모니터 (성능 저하·로그 누적 → 재학습, 버전 기록)
+ct_train.py              CT 전용 실행 폴더에서 재학습 실행 (입력 로그 고정, 결과 result.json 기록)
+ct_training_result.py    재학습 산출물 검증 (통과해야 모델 버전 갱신)
+ct_ingest.py, ct_cycle.py  시뮬레이터 로그 → CT 통합 로그 병합 · 상태 갱신
+ct_*config.py            CT 경로(config/ct.json)·Stage 1/2/3 설정 사본 생성
 scripts/benchmark_api.py API 응답 시간 측정 (p95 ≤ 200ms)
+scripts/smoke_search.py  검색 3종(text/image/hybrid) 응답 규격 · v9 적용 점검
 docker/                  Dockerfile.api, Dockerfile.dashboard
 data/                    상품·행동 로그 (볼륨)
 artifacts/               학습된 모델, FAISS 인덱스 (볼륨)
@@ -169,11 +176,12 @@ Stage 1 후보 생성과 Stage 3 Re-ranking은 그대로 두고 Stage 2 정렬 �
 | 검색 | NDCG@10 (텍스트, attribute_fusion) | ≥ 0.50 | 0.9961 | ✅ | 〃 |
 | 검색 | MRR / NDCG@10 (BM25 단독) | ≥ 0.55 / 0.50 | 0.9245 / 0.8751 | ✅ | 〃 |
 | 검색 | MRR / NDCG@10 (CLIP 단독, 전체 인덱스) | ≥ 0.55 / 0.50 | 0.6698 / 0.5612 | ✅ | 〃 |
-| 추천 | Recall@300 | ≥ 0.30 | 0.2315 | ❌ | `docs/stage12_eval.json` |
-| 추천 | HitRate@50 | ≥ 0.20 | 0.2703 | ✅ | 〃 (Stage 1→2→3) |
-| 추천 | NDCG@50 | ≥ 0.08 | 0.0243 | ❌ | 〃 |
-| Ranking | AUC (DeepFM) | ≥ 0.70 | 0.7482 | ✅ | 〃 |
-| 추천 | Coverage | ≥ 0.20 | 0.2759 | ✅ | 〃 |
+| 검색 | MRR@10 / NDCG@10 (이미지 단독, v9 재정렬) | ≥ 0.55 / 0.50 | 0.5423 / 0.3923 | ❌ | `docs/search_research/docs/search_improvement_20261127.md` (v9 test 500장) |
+| 추천 | Recall@300 | ≥ 0.30 | 0.2315 | ❌ | `docs/stage12_eval.json` (인기도 0.0758 대비 +205%) |
+| 추천 | HitRate@50 | ≥ 0.20 | 0.2763 | ✅ | 〃 (Stage 1→2→3) |
+| 추천 | NDCG@50 | ≥ 0.08 | 0.0253 | ❌ | 〃 |
+| Ranking | AUC (DeepFM) | ≥ 0.70 | 0.7482 | ✅ | 〃 (인기도 0.6803) |
+| 추천 | Coverage | ≥ 0.20 | 0.2536 | ✅ | 〃 |
 | Re-ranking | 같은 카테고리 3연속 | 0건 | 0건 | ✅ | 〃 |
 | 서빙 | Feature Store 조회 p95 | ≤ 10ms | 0.995ms | ✅ | `GET /api/feature-store/latency` (1,000회) |
 | 서빙 | 추천 API p95 | ≤ 200ms | 84.4ms (신규 사용자 35.5ms) | ✅ | `docs/api_latency.json` |
@@ -183,7 +191,17 @@ Stage 1 후보 생성과 Stage 3 Re-ranking은 그대로 두고 Stage 2 정렬 �
 - 검색 지표는 검색 담당자의 오프라인 평가 코드로 잰 값입니다. API의 텍스트 검색은 같은 설정
   (depth 100, CLIP 가중치 0.15, RRF 상수 60, 속성 매칭)을 쓰지만 BM25 구현이 평가 코드와 달라,
   이 수치가 라이브 API의 실측 성능과 같다고 보장하지는 않습니다 (`docs/guides/README_SEARCH_SETUP.md` 3절).
+- 이미지 단독 검색은 카탈로그 사진의 카테고리·색상·무늬 일치로 평가했습니다. v7→v8→v9 개선 과정과
+  남은 차이(MRR 0.0077, NDCG 0.1077)는 `docs/search_research/docs/search_improvement_20261127.md`에 있습니다.
 - 미달 항목(Recall@300, NDCG@50)의 원인 분석은 `docs/stage12_report.md` 4-2절에 있습니다.
+- 추천 지표는 2026-11-29 재측정값입니다. 베이스라인 대비 HitRate@50 (test 사용자 8,054명):
+
+| 전략 | HitRate@50 | NDCG@50 | Coverage | 인기도 대비 HitRate |
+|---|---|---|---|---|
+| 인기도 기반 (베이스라인) | 0.0995 | 0.0083 | 0.0007 | 1.00× |
+| Two-Tower 단독 (베이스라인) | 0.2482 | 0.0211 | 0.0380 | 1.49× |
+| Two-Tower + DeepFM | 0.2832 | 0.0275 | 0.2115 | 1.85× |
+| Two-Tower + DeepFM + Stage 3 (서비스) | 0.2763 | 0.0253 | 0.2536 | 1.78× |
 
 **응답 시간 측정 조건:** `docker compose up` 전체 실행 중(시뮬레이터 부하 포함), MacBook의
 Docker Desktop(Linux arm64 VM, CPU 8 / 메모리 4GB), HTTP 요청 전체 시간, 워밍업 10회 후 100회.
@@ -217,23 +235,31 @@ pytest                       # 규격·전략·시뮬레이터·Feature Store �
   `export KMP_DUPLICATE_LIB_OK=TRUE OMP_NUM_THREADS=1` 를 먼저 설정하세요 (Docker에서는 불필요).
 - `tests/test_storefront_html.py::test_demo_standalone_is_the_same_html`은 알려진 실패입니다
   (실제 `data/recommendation_metrics.json`을 읽어 스냅샷과 달라짐, `docs/guides/README_STAGE12.md` 6절).
+- `tests/test_ct_monitor.py::test_training_bumps_version_once_and_records_history`도 실패합니다.
+  `ct_monitor.py`가 재학습 결과 파일(`result.json`) 검증을 요구하도록 바뀌었는데
+  (`docs/ct_training_contract.md`), 테스트의 가짜 학습 명령은 이 파일을 만들지 않습니다.
 
 ## 7. 팀 역할
 
-> TODO: 이름과 기여 내용을 채워 주세요. 아래는 코드·문서에서 확인되는 모듈 기준입니다.
-
-| 이름 | 역할 | 주요 기여 (구현 모듈, 문서) |
-|---|---|---|
-| 문석민 | 멀티모달 검색 | `src/search/` CLIP + FAISS 인덱스, 텍스트 결합 · `docs/search_*.json` |
-| (이름) | 추천 Stage 1·2 | `src/recommendation/two_tower.py`, `deepfm.py` · `docs/stage12_report.md` |
-| 권진영 | 추천 Stage 3 | `src/recommendation/rerank.py`, MAB, 세션 GRU · `docs/stage3_report.md` |
-| (이름) | 대시보드 · A/B · CT | `src/dashboard/`, `ct_monitor.py` · `docs/guides/README_AB_CT.md` |
-| 김신비 | API 서빙 & Feature Store | `src/serving/`, Redis Feature Store, Docker Compose, 시뮬레이터 |
+| 이름 | 담당 모듈 | 주요 구현 | 지표 · 문서 |
+|---|---|---|---|
+| 문석민 | 멀티모달 검색 엔진 | `src/search/` CLIP 텍스트/이미지 인코더, 텍스트·이미지·하이브리드 검색, FAISS HNSW 인덱스, 이미지 재정렬 v9 | MRR · NDCG@10, 검색 API p95 · `docs/search_*.json`, `docs/search_research/` |
+| 문세은 | 추천 Stage 1·2 | `src/recommendation/two_tower.py`(Two-Tower + 오프라인 Item 임베딩 FAISS), `deepfm.py`(DeepFM CTR/CVR), `pipeline.py` | Recall@300 · AUC, 베이스라인 대비 개선율 · `docs/stage12_report.md` |
+| 권진영 | Stage 3 Re-ranking · 세션 추천 | `src/recommendation/rerank.py` 카테고리 3연속 제한, Cold Start, 신상품 노출, MAB(UCB) 탐색 슬롯, 세션 GRU 인코더 | Coverage, HitRate@50 · NDCG@50 · `docs/stage3_report.md` |
+| 김신비 | API 서빙 · Feature Store | `src/serving/` FastAPI(`/api/search`, `/api/recommend`), Redis Feature Store, Docker Compose, 시뮬레이터 연동 | API 응답 규격, Feature Store 조회 속도 · `docs/api_latency.json` |
+| 신동욱 | A/B 테스트 · 대시보드 · CT | `src/dashboard/` Streamlit 대시보드, A/B 시뮬레이션·유의성 검정, `ct_*.py` CT 파이프라인 | A/B 리포트, README 총괄 · `docs/ab_validation_report.md`, `docs/ct_run_guide.md` |
 
 ## 8. 상세 문서
 
 - `docs/guides/README_STAGE12.md` — 추천 Stage 1·2 (Two-Tower, DeepFM)
 - `docs/stage3_report.md` — Stage 3 Re-ranking 실험
 - `docs/guides/README_SEARCH_SETUP.md` — 검색 모듈
+- `docs/guides/README_검색병합.md` — 검색 v9 병합 · 검색 3종 점검 (`scripts/smoke_search.py`)
+- `docs/search_research/` — 이미지 검색 개선 기록, FashionCLIP 비교, 실험 스크립트
 - `docs/guides/README_AB_CT.md` — A/B 테스트 · CT 모니터링
+- `docs/ab_validation_report.md` — A/B 분석 기능 검증 (Z-test, 95% CI)
 - `docs/guides/README_UI.md` — 대시보드 화면
+- `docs/ct_run_guide.md` — CT 실행 가이드
+- `docs/ct_training_contract.md` — CT 재학습 결과 검증 규약
+- `docs/dashboard_validation.md` — 검색·추천 대시보드 연결 검증
+- `docs/local_run_guide.md` — Docker 없이 로컬 실행

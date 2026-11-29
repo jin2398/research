@@ -14,18 +14,17 @@
 
 from __future__ import annotations
 
-import io
 import os
-import tempfile
 import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
+from PIL.Image import Image as PILImage
+
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image, UnidentifiedImageError
 from pydantic import ValidationError
 from redis.exceptions import RedisError
 
@@ -150,18 +149,23 @@ app.add_api_route("/api/search/images/{product_id}", search_bridge.product_image
 
 # ------------------------------------------------------------------ 검색
 def _save_upload(payload: bytes) -> Path:
-    if len(payload) > MAX_IMAGE_BYTES:
-        raise HTTPException(413, "이미지는 10MB 이하여야 합니다.")
+    from src.search.uploads import UploadTooLarge, save_image_upload
     try:
-        with Image.open(io.BytesIO(payload)) as img:
-            img.verify()
-        with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as output:
-            path = Path(output.name)
-        with Image.open(io.BytesIO(payload)) as img:
-            img.convert("RGB").save(path, format="JPEG", quality=90)
-        return path
-    except (UnidentifiedImageError, OSError) as exc:
-        raise HTTPException(422, "올바른 이미지 파일(JPEG/PNG/WEBP)이 아닙니다.") from exc
+        return save_image_upload(payload, MAX_IMAGE_BYTES)
+    except UploadTooLarge as exc:
+        raise HTTPException(413, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+def _decode_upload(payload: bytes) -> PILImage:
+    from src.search.uploads import UploadTooLarge, decode_image_upload
+    try:
+        return decode_image_upload(payload, MAX_IMAGE_BYTES)
+    except UploadTooLarge as exc:
+        raise HTTPException(413, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 async def _parse_search(request: Request) -> tuple[str, bytes | None, int]:
@@ -203,12 +207,12 @@ async def _parse_search(request: Request) -> tuple[str, bytes | None, int]:
 async def search(request: Request):
     started = time.perf_counter()
     text, payload, top_k = await _parse_search(request)
-    image = _save_upload(payload) if payload else None
+    image = _decode_upload(payload) if payload else None
     try:
         result = search_bridge.execute_search(query=text, image=image, top_k=top_k)
     finally:
         if image is not None:
-            image.unlink(missing_ok=True)
+            image.close()
     result["engine_latency_ms"] = result.get("latency_ms")
     result["latency_ms"] = round((time.perf_counter() - started) * 1000, 3)
     result["total_count"] = len(result["results"])

@@ -53,13 +53,70 @@ def search_api(query: str, mode: str = 'text', top_k: int = 20) -> list[dict]:
         raise ValueError(f'검색 API 요청 실패: {exc}') from exc
 
 
-def recommend_api(user_id: str, k: int = 20) -> list[dict]:
+def recommendation_response(user_id: str, k: int = 20) -> dict:
+    """대시보드에서 사용할 추천 API 전체 응답을 반환합니다."""
+    import math
+
+    user_id = user_id.strip()
+
+    if not 1 <= len(user_id) <= 64:
+        raise ValueError("user_id must contain 1 to 64 characters")
+
+    if type(k) is not int or not 1 <= k <= 100:
+        raise ValueError("k must be an integer from 1 to 100")
+
     base = get_api_base()
     if not base:
-        raise ValueError('CODISAY_API_BASE_URL이 설정되지 않았습니다.')
+        raise ValueError("CODISAY_API_BASE_URL is not configured")
+
     try:
-        response = requests.get(f'{base}/api/recommend', params={'user_id':user_id, 'top_n':k}, timeout=8)
+        response = requests.get(
+            f"{base}/api/recommend",
+            params={"user_id": user_id, "top_n": k},
+            timeout=(3.05, 120),
+        )
         response.raise_for_status()
-        return parse_results(response.json())
+        payload = response.json()
+
+        if not isinstance(payload, dict):
+            raise ValueError("Recommendation response must be an object")
+
+        if payload.get("user_id") != user_id:
+            raise ValueError("Response user_id does not match the request")
+
+        items = payload.get("recommendations")
+        if not isinstance(items, list):
+            raise ValueError(
+                "Response is missing the recommendations list"
+            )
+
+        for item in items:
+            if not isinstance(item, dict):
+                raise ValueError("Each recommendation must be an object")
+
+            product_id = item.get("product_id")
+            if not isinstance(product_id, str) or not product_id.strip():
+                raise ValueError("product_id must be a non-empty string")
+
+            if not isinstance(item.get("is_exploration"), bool):
+                raise ValueError("is_exploration must be boolean")
+
+            if (
+                not isinstance(item.get("reason"), str)
+                or not item["reason"].strip()
+            ):
+                raise ValueError("Recommendation reason is missing")
+
+            score = item.get("score")
+            if type(score) not in (int, float) or not math.isfinite(score):
+                raise ValueError("Recommendation score must be finite")
+
+        return payload
+
     except (requests.RequestException, ValueError) as exc:
-        raise ValueError(f'추천 API 요청 실패: {exc}') from exc
+        raise ValueError(f"Recommendation API failed: {exc}") from exc
+
+
+def recommend_api(user_id: str, k: int = 20) -> list[dict]:
+    """기존 상품 목록 형식을 사용하는 화면과의 호환성을 유지합니다."""
+    return parse_results(recommendation_response(user_id, k))

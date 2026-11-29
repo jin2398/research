@@ -20,19 +20,45 @@ from src.dashboard.integration import load_search_reports, load_recommendation_m
 
 
 def _img_data(path: Path) -> str:
-    """Small JPG thumbnails prevent giant full-resolution CSV images in iframe HTML."""
+    """상품 이미지 또는 대체 이미지를 JPEG 썸네일로 변환합니다."""
+    from PIL import ImageDraw
     from src.dashboard.catalog import ASSET_DIR
-    try:
-        with Image.open(path) as photo:
-            image = ImageOps.exif_transpose(photo).convert('RGB')
-            image.thumbnail((460, 560), Image.Resampling.LANCZOS)
-            buffer = BytesIO()
-            image.save(buffer, format='JPEG', quality=78, optimize=True)
-            raw = buffer.getvalue()
-    except (OSError, ValueError):
-        raw = (ASSET_DIR / 'no_image.jpg').read_bytes()
-    return 'data:image/jpeg;base64,' + base64.b64encode(raw).decode('ascii')
 
+    image = None
+
+    for candidate in (path, ASSET_DIR / "no_image.jpg"):
+        try:
+            with Image.open(candidate) as photo:
+                image = ImageOps.exif_transpose(photo).convert("RGB")
+            break
+        except (OSError, ValueError):
+            continue
+
+    # 상품 이미지와 대체 이미지가 모두 없거나 손상된 경우
+    if image is None:
+        image = Image.new("RGB", (460, 560), "#eeeae6")
+        draw = ImageDraw.Draw(image)
+        draw.text(
+            (190, 270),
+            "No image",
+            fill="#666666",
+        )
+
+    image.thumbnail((460, 560), Image.Resampling.LANCZOS)
+
+    buffer = BytesIO()
+    image.save(
+        buffer,
+        format="JPEG",
+        quality=78,
+        optimize=True,
+    )
+
+    raw = buffer.getvalue()
+    return (
+        "data:image/jpeg;base64,"
+        + base64.b64encode(raw).decode("ascii")
+    )
 
 def storefront_html(root: Path, *, embedded: bool = True) -> tuple[str, str]:
     """Return (HTML, data_source). Preview and Streamlit share identical CSS/DOM/JS."""
@@ -85,7 +111,7 @@ def storefront_html(root: Path, *, embedded: bool = True) -> tuple[str, str]:
         # Open native analysis pages in a new tab from the storefront sidebar.
         script = r"""<script>
 (function(){
-  for(const pair of [['dashboard','dashboard'], ['ab','experiments']]){
+  for(const pair of [['dashboard','dashboard'], ['ab','experiments'], ['rec','recommendation']]){
     const btn=document.querySelector('[data-page="'+pair[0]+'"]');
     if(!btn)continue;
     btn.addEventListener('click',function(event){

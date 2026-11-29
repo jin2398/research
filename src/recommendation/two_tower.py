@@ -299,6 +299,12 @@ class CandidateGenerator:
 
     @classmethod
     def load(cls, config: Stage12Config, items: ItemTable | None = None) -> "CandidateGenerator":
+        """학습 결과(two_tower.pt, items.index, item_embeddings.npy)로 서빙용 후보 생성기를
+        만드는 대체 생성자. Ranker.load와 같은 이유로 파일 로딩을 생성자와 분리했다.
+
+        온라인에서는 User Tower만 실행하므로 Item Tower 출력(상품 벡터)은 학습 때
+        미리 계산해 FAISS 인덱스로 저장해 둔 것을 그대로 읽는다.
+        """
         out = config.output_dir
         items = items or ItemTable.load(out / "encoders.json")
         ckpt = torch.load(out / TT_MODEL_FILE, map_location="cpu", weights_only=False)

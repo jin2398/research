@@ -1,0 +1,10 @@
+{
+  "validated": true,
+  "candidate_depth": 128,
+  "color_weight": 0.05,
+  "index_sha256": "36da86dae4da66adcc05f3ac52a7851fcf3aa45b9b7bed575ba681c01e8aa4a4",
+  "model_sha256": "db79c244e95627fd7bf0a88f91fcaed91dcfd692d13a4637670e9369c25ed505",
+  "experiment_sha256": "aba4740cd2dea4c8276e219326936323e12b649230a6a4489aa69c58f8057094",
+  "http_sha256": "9c5567361e02764b27dd50628f36b401b8ad950b4266827ac65628f4a6ce13a4",
+  "model_manifest_sha256": "df9fe0a7ef8e6f302796398119c932dd9814e9bc26852176ff23eda43568680e"
+}

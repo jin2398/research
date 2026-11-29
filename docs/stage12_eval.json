@@ -41,7 +41,7 @@
       "faiss": "1.16.0",
       "gpu": false,
       "torch_threads": 4,
-      "measured_at": "2026-11-12T21:51:18"
+      "measured_at": "2026-11-29T20:36:33"
     }
   },
   "stage1": {
@@ -104,52 +104,52 @@
     "two_tower+deepfm+stage3": {
       "users": 8054,
       "k": 50,
-      "hit_rate_at_50": 0.2703,
-      "ndcg_at_50": 0.0243,
-      "recall_at_50": 0.0519,
-      "mrr_at_50": 0.0282,
-      "coverage": 0.2759
+      "hit_rate_at_50": 0.2763,
+      "ndcg_at_50": 0.0253,
+      "recall_at_50": 0.0534,
+      "mrr_at_50": 0.0297,
+      "coverage": 0.2536
     }
   },
   "lift_vs_popularity_hit_rate": {
     "two_tower": 1.4945,
     "two_tower+deepfm": 1.8462,
-    "two_tower+deepfm+stage3": 1.7166
+    "two_tower+deepfm+stage3": 1.7769
   },
   "stage3": {
     "lists": 8054,
     "reason_counts": {
-      "ranking": 374993,
-      "mab_exploration": 16108,
+      "ranking": 384917,
       "new_arrival": 8054,
-      "session_interest": 3545
+      "mab_exploration": 8054,
+      "session_interest": 1675
     },
-    "exploration_slots_per_list": 2.0,
+    "exploration_slots_per_list": 1.0,
     "new_arrival_per_list": 1.0,
     "max_same_category_run": 2,
     "lists_violating_diversity": 0,
     "cold_start_lists": 0,
-    "top10_exploration_slots_per_list": 2.0
+    "top10_exploration_slots_per_list": 1.0
   },
   "latency": {
     "candidate_generation": {
       "calls": 100,
       "warmup": 10,
-      "p50_ms": 2.432,
-      "p95_ms": 3.476
+      "p50_ms": 1.998,
+      "p95_ms": 2.373
     },
     "ranking": {
       "calls": 100,
       "warmup": 10,
-      "p50_ms": 2.153,
-      "p95_ms": 2.669
+      "p50_ms": 1.818,
+      "p95_ms": 2.311
     },
     "reranking": {
       "calls": 110,
-      "p50_ms": 7.878,
-      "p95_ms": 9.812
+      "p50_ms": 6.473,
+      "p95_ms": 8.409
     },
-    "sum_p95_ms": 15.957
+    "sum_p95_ms": 13.093
   },
   "ceiling": {
     "users": 8054,
@@ -159,15 +159,15 @@
     "oracle_bucket_recall_at_300": 0.2667,
     "oracle_small_recall_at_300": 0.4103,
     "note": "oracle_* use test-period categories (not achievable by a model)",
-    "elapsed_s": 47.5
+    "elapsed_s": 35.8
   },
   "headline": {
     "recall_at_300": 0.2315,
     "auc": 0.7482,
-    "hit_rate_at_50": 0.2703,
-    "ndcg_at_50": 0.0243,
-    "coverage": 0.2759,
-    "candidate_p95_ms": 3.476
+    "hit_rate_at_50": 0.2763,
+    "ndcg_at_50": 0.0253,
+    "coverage": 0.2536,
+    "candidate_p95_ms": 2.373
   },
   "headline_source": {
     "lists": "two_tower+deepfm+stage3"
@@ -188,28 +188,28 @@
     "coverage": true,
     "candidate_p95_ms": true
   },
-  "elapsed_s": 181.3,
+  "elapsed_s": 153.0,
   "api_bench": {
     "calls": 100,
     "warmup": 10,
     "top_n": 10,
-    "load_s": 10.49,
+    "load_s": 9.14,
     "latency": {
       "candidate_ms": {
-        "p50": 2.822,
-        "p95": 3.523
+        "p50": 2.368,
+        "p95": 2.901
       },
       "ranking_ms": {
-        "p50": 2.3,
-        "p95": 3.056
+        "p50": 2.13,
+        "p95": 2.625
       },
       "reranking_ms": {
-        "p50": 9.375,
-        "p95": 12.289
+        "p50": 7.916,
+        "p95": 9.576
       },
       "total_ms": {
-        "p50": 14.319,
-        "p95": 17.507
+        "p50": 12.419,
+        "p95": 15.008
       }
     }
   }

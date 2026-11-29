@@ -31,7 +31,7 @@ def test_text_search_contract(monkeypatch):
 def test_image_search_contract(monkeypatch):
     seen={}
     def mock_search(*,query='',image=None,top_k=20):
-        seen.update(query=query,image=image and image.is_file(),top_k=top_k)
+        seen.update(query=query,image=isinstance(image,Image.Image) or bool(image and image.is_file()),top_k=top_k)
         return {'results':[],'search_type':'image'}
     monkeypatch.setattr(bridge,'execute_search',mock_search)
     image=Image.new('RGB',(8,8),'white')

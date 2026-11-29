@@ -1,0 +1,49 @@
+{
+  "baseline": {
+    "metrics": {
+      "queries": 400,
+      "queries_without_relevant_catalog_items": 27,
+      "mrr": 0.5163690476190476,
+      "ndcg_at_10": 0.37954291151905883,
+      "recall_at_10": 0.09595164355091765,
+      "hit_at_10": 0.695
+    },
+    "changed": 0,
+    "new_hits": 0,
+    "earlier_first_match": 0
+  },
+  "selected": {
+    "metrics": {
+      "queries": 400,
+      "queries_without_relevant_catalog_items": 27,
+      "mrr": 0.5177301587301587,
+      "ndcg_at_10": 0.3915928848417562,
+      "recall_at_10": 0.09877221343442763,
+      "hit_at_10": 0.6975
+    },
+    "changed": 209,
+    "new_hits": 1,
+    "earlier_first_match": 3
+  },
+  "policy": {
+    "weight": 1.0,
+    "limit": 10,
+    "margin": 0.01,
+    "cap": 10,
+    "photo_weight": 1.0,
+    "label_weight": 0.5
+  },
+  "oracle": 0.5462216731134094,
+  "paired_95pct": {
+    "mrr": [
+      0.0,
+      0.003333333333333333
+    ],
+    "ndcg_at_10": [
+      0.0012761486557557097,
+      0.022665999465396557
+    ]
+  },
+  "selection_sha256": "bbc85f14b548a40a572aed39eed6b2dca91d4793ce2f11005e2f55e34852175f",
+  "targets_met": false
+}

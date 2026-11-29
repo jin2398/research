@@ -12,9 +12,14 @@ import re
 import shlex
 import subprocess
 import time
+import os
+from uuid import uuid4
+from filelock import FileLock, Timeout as FileLockTimeout
+from ct_training_result import validate_training_result
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
+from ct_config import load_ct_paths
 
 HIT_RATE_THRESHOLD = 0.20
 NEW_LOGS_THRESHOLD = 10_000
@@ -99,9 +104,37 @@ def assess_ct(hit_rate: Optional[float], new_logs: int, *, baseline_initialized:
         "hit_rate": hit_rate,
         "new_logs_since_training": new_logs,
     }
-
-
 def monitor_once(
+    logs_path: Path,
+    metrics_path: Path,
+    state_path: Path,
+    train_command: Optional[str] = None,
+    initialize_baseline: bool = False,
+    training_timeout_sec: int = 1800,
+) -> dict:
+    state_path = Path(state_path).resolve()
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    lock = FileLock(str(state_path) + ".lock")
+    try:
+        lock.acquire(timeout=0)
+    except FileLockTimeout as exc:
+        raise BlockingIOError(
+            f"CT 상태 파일을 다른 실행이 사용 중입니다: {state_path}"
+        ) from exc
+
+    try:
+        return _monitor_once_unlocked(
+            logs_path=logs_path,
+            metrics_path=metrics_path,
+            state_path=state_path,
+            train_command=train_command,
+            initialize_baseline=initialize_baseline,
+            training_timeout_sec=training_timeout_sec,
+        )
+    finally:
+        lock.release()
+
+def _monitor_once_unlocked(
     logs_path: Path,
     metrics_path: Path,
     state_path: Path,
@@ -117,6 +150,12 @@ def monitor_once(
     if training_timeout_sec < 1:
         raise ValueError("training_timeout_sec must be >= 1")
     state = read_state(state_path)
+
+    if not logs_path.is_file():
+        raise FileNotFoundError(
+            f"Log CSV is missing; CT state preserved: {logs_path}"
+        )
+
     count = count_log_rows(logs_path)
     hit_rate = read_hit_rate(metrics_path)
     notifications: list[str] = []
@@ -139,10 +178,16 @@ def monitor_once(
             _event(state, "baseline_initialized", f"Existing {count:,} log rows registered")
             notifications.append(f"Initialized baseline at {count:,} existing rows.")
 
-    if state["baseline_initialized"] and count < last_trained:
-        notifications.append("Log row count decreased; resetting baseline. Check log rotation/replacement.")
-        last_trained = count
-        _event(state, "log_count_reset", f"Log row count decreased to {count:,}")
+    previous_count = max(
+        last_trained,
+        int(state.get("last_observed_log_count", last_trained)),
+    )
+
+    if state["baseline_initialized"] and count < previous_count:
+        raise ValueError(
+            f"Log row count decreased ({previous_count} -> {count}); "
+            "CT state preserved. Check log rotation/replacement."
+        )
 
     new_logs = max(0, count - last_trained) if state["baseline_initialized"] else 0
     assessment = assess_ct(hit_rate, new_logs, baseline_initialized=state["baseline_initialized"])
@@ -158,25 +203,71 @@ def monitor_once(
     if assessment["training_due"]:
         if train_command and train_command.strip():
             try:
-                command = shlex.split(train_command)
+                next_version = bump_minor_version(state["model_version"])
+                run_id = uuid4().hex
+                run_dir = state_path.resolve().parent / "ct_runs" / run_id
+                run_dir.mkdir(parents=True, exist_ok=False)
+                result_path = run_dir / "result.json"
+
+                env = os.environ.copy()
+                env.update({
+                    "CT_RUN_ID": run_id,
+                    "CT_OUTPUT_DIR": str(run_dir),
+                    "CT_RESULT_PATH": str(result_path),
+                    "CT_LOGS_PATH": str(logs_path.resolve()),
+                    "CT_LOG_COUNT": str(count),
+                })
+                command = (
+                    train_command.strip()
+                    if os.name == "nt"
+                    else shlex.split(train_command)
+                )
                 if not command:
                     raise ValueError("empty train command")
-                # Never shell=True; do not execute arbitrary uploaded commands.
-                subprocess.run(command, check=True, timeout=training_timeout_sec)
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, ValueError) as exc:
+
+                subprocess.run(
+                    command,
+                    check=True,
+                    timeout=training_timeout_sec,
+                    env=env,
+                    shell=False,
+                )
+                verified = validate_training_result(result_path, run_id)
+            except (
+                subprocess.CalledProcessError,
+                subprocess.TimeoutExpired,
+                OSError,
+                ValueError,
+            ) as exc:
                 training_error = str(exc)
-                notifications.append(f"Training failed; version unchanged: {training_error}")
+                notifications.append(
+                    f"Training or output validation failed; "
+                    f"version unchanged: {training_error}"
+                )
                 _event(state, "training_failed", training_error)
             else:
-                state["model_version"] = bump_minor_version(state["model_version"])
+                state["model_version"] = next_version
                 last_trained = count
                 new_logs = 0
                 trained = True
                 state["last_trained_at_utc"] = _now()
-                notifications.append(f"Training command succeeded: version -> {state['model_version']}")
-                _event(state, "training_completed", f"Command exit code 0; {count:,} rows total")
+                state["last_training_run_id"] = run_id
+                state["last_training_result_path"] = str(result_path)
+                state["last_training_metrics_path"] = verified["metrics_file"]
+                state["last_training_hit_rate"] = verified["hit_rate"]
+                notifications.append(
+                    f"Training outputs validated: version -> {next_version}"
+                )
+                _event(
+                    state,
+                    "training_completed",
+                    f"Validated run={run_id}; {count:,} rows at trigger",
+                )
         else:
-            notifications.append("Training due, but --train-command not set; no training executed.")
+            notifications.append(
+                "Training due, but --train-command not set; "
+                "no training executed."
+            )
 
     state.update({
         "last_trained_log_count": last_trained,
@@ -194,26 +285,104 @@ def monitor_once(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="CodiSay continuous training monitor")
-    parser.add_argument("--logs", type=Path, default=Path("data/behavior_logs_enriched.csv"))
-    parser.add_argument("--metrics", type=Path, default=Path("data/recommendation_metrics.json"))
-    parser.add_argument("--state", type=Path, default=Path("artifacts/ct_state.json"))
-    parser.add_argument("--train-command", type=str, default=None, help="Locally trusted model training command")
-    parser.add_argument("--init-baseline", action="store_true", help="Register existing CSV rows as baseline (one-time)")
-    parser.add_argument("--watch", action="store_true", help="Poll periodically")
-    parser.add_argument("--interval-sec", type=int, default=60)
-    parser.add_argument("--training-timeout-sec", type=int, default=1800)
+    parser = argparse.ArgumentParser(
+        description="CodiSay continuous training monitor",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+
+    try:
+        ct_paths = load_ct_paths()
+    except (OSError, ValueError) as exc:
+        parser.error(f"CT 설정을 읽을 수 없습니다: {exc}")
+
+    parser.add_argument(
+        "--logs",
+        type=Path,
+        default=ct_paths["logs_path"],
+        help="증가량을 감시할 로그 CSV 경로",
+    )
+    parser.add_argument(
+        "--metrics",
+        type=Path,
+        default=ct_paths["metrics_path"],
+        help="추천 평가 지표 JSON 경로",
+    )
+    parser.add_argument(
+        "--state",
+        type=Path,
+        default=ct_paths["state_path"],
+        help="CT 기준점과 실행 이력을 저장할 JSON 경로",
+    )
+
+    parser.add_argument(
+        "--train-command",
+        type=str,
+        default=None,
+        help="Locally trusted model training command",
+    )
+    parser.add_argument(
+        "--init-baseline",
+        action="store_true",
+        help="Register existing CSV rows as baseline (one-time)",
+    )
+    parser.add_argument(
+        "--watch",
+        action="store_true",
+        help="Poll periodically",
+    )
+    parser.add_argument(
+        "--interval-sec",
+        type=int,
+        default=60,
+    )
+    parser.add_argument(
+        "--training-timeout-sec",
+        type=int,
+        default=1800,
+    )
+
     args = parser.parse_args()
     if args.interval_sec < 1 or args.training_timeout_sec < 1:
         parser.error("--interval-sec and --training-timeout-sec must be >= 1")
-    while True:
-        status = monitor_once(args.logs, args.metrics, args.state, args.train_command,
-                              args.init_baseline, args.training_timeout_sec)
-        print(json.dumps(status, ensure_ascii=False, indent=2), flush=True)
-        if not args.watch:
-            break
-        args.init_baseline = False
-        time.sleep(args.interval_sec)
+
+    try:
+        while True:
+            try:
+                status = monitor_once(
+                    args.logs,
+                    args.metrics,
+                    args.state,
+                    args.train_command,
+                    args.init_baseline,
+                    args.training_timeout_sec,
+                )
+            except (OSError, ValueError, csv.Error) as exc:
+                error_status = {
+                    "monitor_error": str(exc),
+                    "checked_at_utc": _now(),
+                    "will_retry": args.watch,
+                }
+                print(
+                    json.dumps(error_status, ensure_ascii=False, indent=2),
+                    flush=True,
+                )
+
+                if not args.watch:
+                    raise SystemExit(1) from exc
+            else:
+                print(
+                    json.dumps(status, ensure_ascii=False, indent=2),
+                    flush=True,
+                )
+                args.init_baseline = False
+
+            if not args.watch:
+                break
+
+            time.sleep(args.interval_sec)
+
+    except KeyboardInterrupt:
+        print("CT 모니터링을 종료합니다.", flush=True)
 
 
 if __name__ == "__main__":

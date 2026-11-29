@@ -1,0 +1,21 @@
+{
+  "model_version": "v1.0",
+  "last_trained_log_count": 1000000,
+  "baseline_initialized": true,
+  "history": [
+    {
+      "at_utc": "2026-11-26T20:37:30+00:00",
+      "event": "baseline_initialized",
+      "detail": "Existing 1,000,000 log rows registered",
+      "model_version": "v1.0"
+    }
+  ],
+  "last_observed_log_count": 1000200,
+  "new_logs_since_training": 200,
+  "hit_rate": 0.2703,
+  "performance_alert": false,
+  "training_due": false,
+  "training_error": null,
+  "alerts": [],
+  "checked_at_utc": "2026-11-29T10:31:16+00:00"
+}

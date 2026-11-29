@@ -1,0 +1,8 @@
+{
+  "model_sha256": "9dec2dcd5a686bec71f1e95909c894f56800824553a860511c4e50ef66cc8a9e",
+  "baseline_sha256": "74dc2277031d2bdbe296ec125fb102d9af7df6072788034b9621eae392133394",
+  "train_groups": 2400,
+  "usable_groups": 2141,
+  "pair_count": 100130,
+  "partition": "One query per v7 attribute-classifier calibration family, v3 train only"
+}

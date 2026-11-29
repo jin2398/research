@@ -7,17 +7,18 @@ from __future__ import annotations
 import json
 import os
 import re
-import tempfile
 import threading
+from time import perf_counter
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
+
+from PIL import Image
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from PIL import Image, UnidentifiedImageError
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX_DIR = ROOT / 'artifacts' / 'search' / 'clip_hnsw_full'
@@ -33,6 +34,7 @@ _engine: Any = None
 _bm25: Any = None
 _attribute_matcher: Any = None
 _catalog: Any = None
+_text_runtime: Any = None
 _lookup: dict[str, Any] | None = None
 
 
@@ -85,11 +87,11 @@ def _get_engine() -> Any:
             from src.search.clip_faiss import ClipFaissSearch, SearchConfig
             cfg = SearchConfig.from_yaml(MODEL_CONFIG)
             # User-supplied index was built with exactly this checkpoint.
-            # By default, first run is allowed to download weights.
-            cfg = replace(cfg, model_local_files_only=os.getenv('SEARCH_OFFLINE_ONLY')=='1')
+            if (offline := os.getenv('SEARCH_OFFLINE_ONLY')) is not None:
+                cfg = replace(cfg, model_local_files_only=offline == '1')
             if cfg.model_name != 'openai/clip-vit-base-patch32':
                 raise ValueError('인덱스는 openai/clip-vit-base-patch32 모델과만 호환됩니다.')
-            _engine = ClipFaissSearch(cfg)
+            _engine = ClipFaissSearch(cfg, enable_color_rerank=os.getenv("SEARCH_IMAGE_COLOR_RERANK", "1") == "1")
         except Exception as exc:
             # No silent demo fallback when real index search fails.
             raise HTTPException(503, f'CLIP 검색 모델을 로드할 수 없습니다: {exc}') from exc
@@ -97,18 +99,14 @@ def _get_engine() -> Any:
 
 
 def _ensure_rankers(engine: Any) -> tuple[Any, Any, Any]:
-    global _bm25, _attribute_matcher, _catalog
+    global _bm25, _attribute_matcher, _catalog, _text_runtime
     with _lock:
-        if _bm25 is None:
-            from src.search.bm25 import BM25Index
-            from src.search.catalog import CatalogItem
-            from src.search.text_fusion import AttributeMatcher
-            _catalog = [CatalogItem(product_id=str(r['product_id']), name=str(r.get('name','')),
-                price=int(r.get('price') or 0), category_small=str(r.get('category_small') or ''),
-                color=str(r.get('color') or ''), pattern=str(r.get('pattern') or ''),
-                image_path=Path('')) for r in engine.products]
-            _bm25 = BM25Index(_catalog)
-            _attribute_matcher = AttributeMatcher(_catalog)
+        if _text_runtime is None or _text_runtime.engine is not engine:
+            from src.search.runtime import TextSearchRuntime
+            _text_runtime = TextSearchRuntime(engine)
+            _bm25 = _text_runtime.bm25
+            _catalog = _text_runtime.catalog
+            _attribute_matcher = _text_runtime.attributes
     return _bm25, _attribute_matcher, _catalog
 
 
@@ -123,9 +121,10 @@ def _to_product(row: dict[str, Any], score: float | None = None) -> dict[str, An
             'badge': 'CLIP 검색', 'rating': None}
 
 
-def execute_search(query: str = '', image: Path | None = None, top_k: int = 20) -> dict[str, Any]:
+def execute_search(query: str = '', image: Path | Image.Image | None = None, top_k: int = 20) -> dict[str, Any]:
     global _lookup
     engine = _get_engine()
+    started = perf_counter()
     if _lookup is None:
         with _lock:
             if _lookup is None:
@@ -134,36 +133,28 @@ def execute_search(query: str = '', image: Path | None = None, top_k: int = 20) 
     query = query.strip()
     if not query and image is None: raise HTTPException(422, '검색어 또는 이미지가 필요합니다.')
     try:
-        # Text: use the supplied attribute-fusion settings, with the local
-        # BM25 retriever built from the indexed metadata (not the original
-        # team's BM25 implementation). This is NOT the original evaluation run.
+        # Offline evaluation and serving call the same metadata-based ranker.
         if query and image is None:
-            from src.search.query_text import normalize_query_text
-            from src.search.text_fusion import FusionSettings, fuse_rankings_scored
-            bm25, matcher, _ = _ensure_rankers(engine)
-            q = normalize_query_text(query)
-            setting = FusionSettings(depth=100, clip_weight=0.15,
-                                     rank_constant=60, match_attributes=True)
-            candidates = bm25.search(q, setting.depth)
-            clip = engine.search(query_text=query, top_k=setting.depth)
-            clip_ids = [str(item['product_id']) for item in clip['results']]
-            penalties = matcher.penalties(q, list(dict.fromkeys(candidates+clip_ids)))
-            ordered = fuse_rankings_scored(candidates, clip_ids, setting, penalties,
-                                           top_k=min(top_k, setting.depth))
+            _ensure_rankers(engine)
+            ordered = _text_runtime.rank(query, top_k=top_k)
             products = [_to_product(by_id[pid], score) for pid, score in ordered if pid in by_id]
             method = 'attribute_fusion_local'
-            latency = clip['latency_ms']
+        elif query and image is not None:
+            _ensure_rankers(engine)
+            ordered = _text_runtime.rank_hybrid(query, image, top_k)
+            products = [_to_product(by_id[pid], score) for pid, score in ordered]
+            method = 'clip_hybrid_explicit_conditions'
         else:
             raw = engine.search(query_text=query or None,
-                                query_image_path=str(image) if image else None,top_k=top_k)
+                                query_image_path=image,top_k=top_k)
             products = [_to_product(by_id[str(item['product_id'])], item['score'])
                         for item in raw['results'] if str(item['product_id']) in by_id]
-            method = 'clip_hybrid' if query else 'clip_image'
-            latency = raw['latency_ms']
+            method = raw.get('image_ranking_method') or (
+                'clip_image_color_rerank' if raw.get('image_color_reranked') else 'clip_image')
         return {'search_type': 'hybrid' if query and image else ('image' if image else 'text'),
                 'method': method,'total_count':len(products),
                 'indexed_products': len(engine.products), 'results':products,
-                'latency_ms':latency,
+                'latency_ms':round((perf_counter() - started) * 1000, 3),
                 'notice':'실제 인덱스 검색 결과입니다. 상품 이미지는 별도 이미지 폴더가 필요합니다.'}
     except HTTPException: raise
     except Exception as exc:
@@ -186,19 +177,15 @@ async def search(request: Request) -> dict[str, Any]:
         if mode == 'hybrid' and not q:raise HTTPException(422,'하이브리드 모드에는 검색어도 필요합니다.')
         payload=await file.read(MAX_IMAGE_BYTES+1)
         if len(payload)>MAX_IMAGE_BYTES:raise HTTPException(413,'이미지는 10MB 이하여야 합니다.')
-        with tempfile.NamedTemporaryFile(suffix='.jpg',delete=False) as output:
-            p=Path(output.name)
+        from src.search.uploads import decode_image_upload
         try:
-            import io
-            with Image.open(io.BytesIO(payload)) as img:
-                img.verify()
-            with Image.open(io.BytesIO(payload)) as img:
-                img.convert('RGB').save(p,format='JPEG',quality=90)
-            return execute_search(query=q if mode=='hybrid' else '', image=p, top_k=top_k)
-        except (UnidentifiedImageError,OSError) as exc:
-            raise HTTPException(422,'올바른 이미지 파일(JPEG/PNG/WEBP)이 아닙니다.') from exc
+            image = decode_image_upload(payload, MAX_IMAGE_BYTES)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        try:
+            return execute_search(query=q if mode=='hybrid' else '', image=image, top_k=top_k)
         finally:
-            p.unlink(missing_ok=True)
+            image.close()
     try:
         body=TextSearchRequest.model_validate(await request.json())
     except Exception as exc:
@@ -211,8 +198,17 @@ async def search(request: Request) -> dict[str, Any]:
 def product_image(product_id: str) -> Any:
     if not re.fullmatch(r'[0-9A-Za-z_-]{1,40}',product_id):
         raise HTTPException(400,'올바르지 않은 상품 ID')
-    root=Path(os.getenv('SEARCH_IMAGE_ROOT') or ROOT/'data'/'product_images')
+    from src.search.clip_faiss import SearchConfig
+
+    root = SearchConfig.from_yaml(MODEL_CONFIG).image_root
+    if not root.is_absolute():
+        root = ROOT / root
+    if not root.is_dir() and not os.getenv('SEARCH_IMAGE_ROOT'):
+        root = ROOT / 'data' / 'product_images'
     for ext in ('.jpg','.jpeg','.png','.webp'):
-        path=root/(product_id+ext)
-        if path.is_file():return FileResponse(path)
+        filename = product_id + ext
+        for folder in (root, root / product_id[:3]):
+            path = folder / filename
+            if path.is_file():
+                return FileResponse(path)
     return FileResponse(ROOT/'src'/'dashboard'/'assets'/'no_image.jpg',media_type='image/jpeg')

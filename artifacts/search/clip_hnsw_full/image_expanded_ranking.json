@@ -1,0 +1,14 @@
+{
+  "validated": true,
+  "settings": {
+    "blend": 0.02,
+    "protection": 5,
+    "min_confidence": 0.0,
+    "margin": 0.07
+  },
+  "classifier_sha256": "dbab73bbb464dca24b27cc5af9fb6f8db5d762229fd91aeced1708bcce4ad57c",
+  "classifier_manifest_sha256": "4f45da834d2b84f1325995f24a433124e6fdc4ea7f8e6b7dcdf5dd7d87de3bcc",
+  "baseline_sha256": "3e809a6b07d518830d154e1142a8d8d27554ddb111dcb60c4972317043b522af",
+  "quality_report_sha256": "8e216d64f09e6317515edbefe1b704add082305747803518cc52fe563b76d69a",
+  "http_report_sha256": "50c077da77f5a52dec681843141f6fcf3280c32b192f30ad096ae9cf37493205"
+}

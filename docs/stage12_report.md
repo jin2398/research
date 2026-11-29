@@ -1,18 +1,18 @@
 # Stage 1 Two-Tower + Stage 2 DeepFM 추천 모델 실험 리포트
 
-기준일: 2026-11-12 · 원자료: `docs/stage12_eval.json` (지표·응답 시간·상한 분석·API 벤치마크), `artifacts/recommendation/stage12/*_report.json`
+기준일: 2026-11-29 (재측정) · 원자료: `docs/stage12_eval.json` (지표·응답 시간·상한 분석·API 벤치마크), `artifacts/recommendation/stage12/*_report.json`
 
 ## 요약
 
 | 지표 | 목표 | 결과 | 판정 | 베이스라인 대비 |
 |---|---|---|---|---|
 | Recall@300 (Two-Tower + FAISS HNSW) | ≥ 0.30 | **0.2315** | 미달 | 인기도 0.0758 대비 **+205%** |
-| 후보 300개 추출 p95 (User Tower + FAISS) | ≤ 100 ms | **3.48 ms** | 달성 | |
+| 후보 300개 추출 p95 (User Tower + FAISS) | ≤ 100 ms | **2.37 ms** | 달성 | |
 | Ranking AUC (DeepFM, CTR) | ≥ 0.70 | **0.7482** | 달성 | Two-Tower 점수 0.6257 대비 +19.6% |
-| HitRate@50 (Stage 1→2→3 전체) | ≥ 0.20 | **0.2703** | 달성 | 인기도 0.0995 대비 **+172%** |
-| NDCG@50 (전체) | ≥ 0.08 | **0.0243** | 미달 | 인기도 0.0083 대비 +193% |
-| Coverage (전체) | ≥ 0.20 | **0.2759** | 달성 | 인기도 0.0007 |
-| 추천 API 전체 p95 (Stage 1+2+3, top 10) | ≤ 200 ms | **17.5 ms** | 달성 | |
+| HitRate@50 (Stage 1→2→3 전체) | ≥ 0.20 | **0.2763** | 달성 | 인기도 0.0995 대비 **+178%** |
+| NDCG@50 (전체) | ≥ 0.08 | **0.0253** | 미달 | 인기도 0.0083 대비 +205% |
+| Coverage (전체) | ≥ 0.20 | **0.2536** | 달성 | 인기도 0.0007 |
+| 추천 API 전체 p95 (Stage 1+2+3, top 10) | ≤ 200 ms | **15.0 ms** | 달성 | |
 
 - **Recall@300 미달 원인:** 이 시뮬레이터 로그에서는 사용자가 test 기간에 볼 **대분류 버킷 분포를 정답으로 미리 알려줘도** 같은 구조의 점수로 Recall@300 = 0.2667이다(4-2절). test 기간에 어떤 소분류를 보는지는 세션마다 거의 무작위라서 이력으로 예측할 수 없다. 0.30은 이 데이터에서 이력 기반 모델이 넘기 어려운 수치로 판단한다.
 - **Two-Tower는 단순 규칙(0.2502)보다 0.019 낮다.** 개선 여지가 있다(6절).
@@ -38,7 +38,7 @@ recommendations[] + pipeline_latency + session_context
 | User Tower: 최근 행동 시퀀스 + 프로필 | 최근 30클릭의 상품 속성 임베딩 + 이벤트 유형(view/cart/purchase) 가중 평균(전체·최근 5개 두 가지), 페르소나·선호 카테고리 임베딩, 이력 길이, 장기 프로필 148차원 | `two_tower.py` `UserTower` |
 | Item Tower: 카테고리·속성·가격 | 대/중/소분류, 버킷, 브랜드, 상품군, 소재군, 색상, 신상/인기 플래그, 가격·할인·신선도·인기점수 구간 + 상품 ID 임베딩 | `two_tower.py` `ItemTower` |
 | Item 임베딩 Offline 사전 계산 → FAISS | 학습 후 전 상품 벡터를 `item_embeddings.npy`로 저장, HNSW(M=32, efSearch=512) 인덱스 `items.index` | `two_tower.py` `write_index` |
-| 후보 300개 100 ms 이내 | p95 3.48 ms (10회 워밍업 + 100회) | `evaluate_stage12.py` |
+| 후보 300개 100 ms 이내 | p95 2.37 ms (10회 워밍업 + 100회) | `evaluate_stage12.py` |
 | Ranking: User/Item/Cross/Context 피처 | 4-1절 표 | `deepfm.py` `FeatureBuilder` |
 | CTR/CVR 예측 | 공유 임베딩 위에 CTR 헤드(클릭=view/cart/purchase), CVR 헤드(cart/purchase) | `deepfm.py` `DeepFM` |
 | Negative Sampling | Two-Tower: 양성 1개당 랜덤 네거티브 4개(+배치 내 네거티브, logQ 보정) / Ranking: 노출(=후보) 후 비클릭 | `two_tower.train`, `deepfm.build_impressions` |
@@ -93,10 +93,11 @@ recommendations[] + pipeline_latency + session_context
 | 인기도 (베이스라인) | 0.0995 | 0.0083 | 0.0007 | — |
 | Two-Tower 단독 (Ranking 없이 후보만, 베이스라인) | 0.2482 | 0.0211 | 0.0380 | +149% |
 | Two-Tower + DeepFM | **0.2832** | **0.0275** | 0.2115 | +185% |
-| **Two-Tower + DeepFM + Stage 3 (최종)** | 0.2703 | 0.0243 | **0.2759** | +172% |
+| **Two-Tower + DeepFM + Stage 3 (최종)** | 0.2763 | 0.0253 | **0.2536** | +178% |
 
 - DeepFM은 Two-Tower 단독 대비 HitRate@50 +14.1%, NDCG@50 +30.3%.
-- Stage 3는 HitRate@50을 0.013 낮추고 Coverage를 0.21 → 0.28로 올린다(탐색 슬롯 2, 신상품 1, 세션 가중 0.6). 규칙 검증: 같은 카테고리 최대 연속 2, 위반 0건, 목록당 탐색 슬롯 2.0, 신상품 1.0.
+- Stage 3는 HitRate@50을 0.007 낮추고 Coverage를 0.21 → 0.25로 올린다. Stage 3 설정은 실제 Stage 2 후보로 다시 튜닝된 값이다(탐색 슬롯 1, 신상품 1, 세션 가중 0.3, rank 정규화, `config/rerank.yaml`). 규칙 검증: 같은 카테고리 최대 연속 2, 위반 0건, 목록당 탐색 슬롯 1.0, 신상품 1.0.
+- 이전 Stage 3 설정(탐색 슬롯 2, 세션 가중 0.6)에서는 최종 HitRate@50 0.2703 / NDCG@50 0.0243 / Coverage 0.2759였다(2026-11-12 측정). Stage 1·2 지표는 재측정에서도 같다.
 
 ## 4. 실험 과정
 
@@ -142,12 +143,12 @@ recommendations[] + pipeline_latency + session_context
 
 `docs/stage3_report.md` 7-1절의 제안(재방문 신호)을 반영했다. FAISS 상위 300개에 없는, 사용자의 최근 클릭 상품을 최대 20개 추가해 DeepFM이 함께 점수를 매긴다. **Recall@300은 FAISS 300개만으로 보고한다.**
 
-| | AUC | TT+DeepFM HitRate / NDCG / Coverage | 최종(+Stage 3) HitRate / NDCG / Coverage |
+| | AUC | TT+DeepFM HitRate / NDCG / Coverage | 최종(+Stage 3, 이전 설정) HitRate / NDCG / Coverage |
 |---|---|---|---|
 | 추가 없음 | 0.7420 | 0.2707 / 0.0255 / 0.0874 | 0.2599 / 0.0228 / 0.1710 |
 | **최근 클릭 ≤20 추가 (채택)** | 0.7482 | 0.2832 / 0.0275 / 0.2115 | 0.2703 / 0.0243 / 0.2759 |
 
-Coverage가 크게 오른 이유: 최근 클릭 상품은 사용자마다 다르므로 목록이 개인화된다.
+Coverage가 크게 오른 이유: 최근 클릭 상품은 사용자마다 다르므로 목록이 개인화된다. 마지막 열은 이전 Stage 3 설정(탐색 슬롯 2, 세션 가중 0.6) 기준이며, 현재 설정의 최종 결과는 3-3절에 있다.
 
 ## 5. 응답 시간
 
@@ -155,18 +156,18 @@ Coverage가 크게 오른 이유: 최근 클릭 상품은 사용자마다 다르
 
 | 구간 | p50 | p95 |
 |---|---|---|
-| 후보 생성 (User Tower + HNSW 300 + 최근 클릭) | 2.43 ms | 3.48 ms |
-| Ranking (피처 생성 + DeepFM, 후보 ≤320) | 2.15 ms | 2.67 ms |
-| Stage 3 재정렬 (top 10) | 7.88 ms | 9.81 ms |
-| `RecommendationService.recommend` 전체 (`stage12_eval.json`의 `api_bench`) | 14.3 ms | 17.5 ms |
+| 후보 생성 (User Tower + HNSW 300 + 최근 클릭) | 2.00 ms | 2.37 ms |
+| Ranking (피처 생성 + DeepFM, 후보 ≤320) | 1.82 ms | 2.31 ms |
+| Stage 3 재정렬 (top 10) | 6.47 ms | 8.41 ms |
+| `RecommendationService.recommend` 전체 (`stage12_eval.json`의 `api_bench`) | 12.4 ms | 15.0 ms |
 
-HTTP·Redis 오버헤드는 포함하지 않았다(API 서버 구간). 서비스 기동(모델·인덱스·사용자 상태 로드) 약 10.5초. 같은 PC에서도 측정 시점의 부하에 따라 p95가 수 ms 달라진다(이전 측정 후보 2.4 ms, 전체 13.9 ms).
+HTTP·Redis 오버헤드는 포함하지 않았다(API 서버 구간). 서비스 기동(모델·인덱스·사용자 상태 로드) 약 9.1초. 같은 PC에서도 측정 시점의 부하에 따라 p95가 수 ms 달라진다(이전 측정: 후보 2.4~3.5 ms, 전체 13.9~17.5 ms).
 
 ## 6. 한계와 다음 단계
 
 1. **Recall@300 0.2315 < 0.30.** 4-2절 근거로 데이터 한계가 크다. 다만 Two-Tower가 규칙(0.2502)보다 낮으므로, 사용자 버킷 비율을 더 직접 쓰는 구조(예: 버킷별 사용자 벡터 혼합)나 출력 차원·온도 조정으로 0.25 근처까지는 올릴 여지가 있다.
-2. **NDCG@50 0.0243 < 0.08.** 정답이 사용자당 평균 9.3개인데 상위 50 안에는 평균 약 0.5개만 들어온다(Recall@50 0.052). 후보 품질이 오르지 않는 한 순서 조정만으로는 어렵다.
-3. **Stage 3 기본값 재조정 필요.** Stage 3 기본값은 인기도 후보로 튜닝됐다. 개인화 후보에서는 Stage 3가 HitRate를 0.013 깎는다. `stage3_experiments`의 그리드를 이 후보로 다시 돌리면 좋다.
+2. **NDCG@50 0.0253 < 0.08.** 정답이 사용자당 평균 9.3개인데 상위 50 안에는 평균 약 0.5개만 들어온다(Recall@50 0.052). 후보 품질이 오르지 않는 한 순서 조정만으로는 어렵다.
+3. **Stage 3 재튜닝 반영됨.** Stage 3 기본값이 인기도 후보 기준이던 것을 실제 Stage 2 후보로 다시 튜닝했다(탐색 슬롯 1, 세션 가중 0.3, rank 정규화). Stage 3로 인한 HitRate@50 손실이 0.013 → 0.007로 줄었고, Coverage는 0.25로 목표를 유지한다.
 4. Two-Tower는 train만으로 학습했다(DeepFM 학습 데이터 누수 방지). 서비스용으로는 train+valid로 재학습할 수 있다.
 5. 시뮬레이터 로그가 바뀌면 `encoders.json`을 지우고 1~3단계(8절)를 다시 실행해야 한다.
 

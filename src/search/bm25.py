@@ -1,44 +1,53 @@
-"""Compact BM25 candidate retriever over the index's 70k product metadata.
+"""An inverted-index BM25 text-only baseline on the CLIP image catalog."""
 
-This is an integration-side metadata retriever, NOT a reconstruction of the
-teammate's previous BM25 experiment implementation or its published scores.
-"""
 from __future__ import annotations
+
+import heapq
 import math
 import re
 from collections import Counter, defaultdict
-from typing import Any, Sequence
 
-_TOKEN = re.compile(r'[^\W_]+', re.UNICODE)
+from .catalog import CatalogItem
+
+TOKEN_RE = re.compile(r"[\w]+", re.UNICODE)
+
 
 def tokenize(text: str) -> list[str]:
-    return _TOKEN.findall(str(text).casefold())
+    return TOKEN_RE.findall(text.casefold())
+
 
 class BM25Index:
-    def __init__(self, products: Sequence[Any]):
-        self.ids = []
-        self.docs: dict[str, list[tuple[int,int]]] = defaultdict(list)
-        self.doc_lens = []
-        for index, p in enumerate(products):
-            get = p.get if isinstance(p, dict) else lambda k, d='': getattr(p, k, d)
-            pid = str(get('product_id'))
-            self.ids.append(pid)
-            text = ' '.join(str(get(k, '')) for k in ('name', 'category_small','color','pattern'))
-            bag = Counter(tokenize(text))
-            self.doc_lens.append(sum(bag.values()))
-            for term, tf in bag.items():self.docs[term].append((index, tf))
-        self.avglen = sum(self.doc_lens) / len(self.ids) if self.ids else 1
+    def __init__(self, products: list[CatalogItem], *, k1: float = 1.5,
+                 b: float = 0.75) -> None:
+        if not products:
+            raise ValueError("Cannot index an empty catalog")
+        self.product_ids = [item.product_id for item in products]
+        self.k1, self.b = k1, b
+        self.postings: dict[str, list[tuple[int, int]]] = defaultdict(list)
+        self.lengths: list[int] = []
+        for number, item in enumerate(products):
+            terms = tokenize(item.search_text)
+            self.lengths.append(len(terms))
+            for term, count in Counter(terms).items():
+                self.postings[term].append((number, count))
+        self.average_length = sum(self.lengths) / len(self.lengths)
+        n = len(products)
+        self.idf = {term: math.log1p((n - len(postings) + 0.5) /
+                                     (len(postings) + 0.5))
+                    for term, postings in self.postings.items()}
 
-    def search(self, query: str, top_k: int = 20) -> list[str]:
-        if top_k < 1: return []
-        n = len(self.ids)
+    def search(self, query: str, top_k: int = 10) -> list[str]:
+        if top_k < 1:
+            raise ValueError("top_k must be positive")
         scores: dict[int, float] = defaultdict(float)
         for term in set(tokenize(query)):
-            posting = self.docs.get(term)
-            if not posting: continue
-            df = len(posting)
-            idf = math.log(1+(n-df+0.5)/(df+0.5))
-            for idx, tf in posting:
-                norm = tf+1.5*(1-0.75+0.75*self.doc_lens[idx]/self.avglen)
-                scores[idx] += idf*tf*2.5/norm
-        return [self.ids[i] for i, _ in sorted(scores.items(), key=lambda x:(-x[1], x[0]))[:top_k]]
+            for doc_id, frequency in self.postings.get(term, ()):
+                length = self.lengths[doc_id]
+                denominator = frequency + self.k1 * (
+                    1 - self.b + self.b * length / self.average_length
+                )
+                scores[doc_id] += self.idf[term] * (
+                    frequency * (self.k1 + 1) / denominator
+                )
+        best = heapq.nlargest(top_k, scores, key=lambda i: (scores[i], -i))
+        return [self.product_ids[i] for i in best]

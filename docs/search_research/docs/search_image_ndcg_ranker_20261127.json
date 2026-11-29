@@ -1,0 +1,54 @@
+{
+  "baseline": {
+    "metrics": {
+      "queries": 400,
+      "queries_without_relevant_catalog_items": 16,
+      "mrr": 0.5655962301587301,
+      "ndcg_at_10": 0.42075329504276177,
+      "recall_at_10": 0.10562671440070291,
+      "hit_at_10": 0.7575
+    },
+    "changed_requests": 0
+  },
+  "unrestricted": {
+    "metrics": {
+      "queries": 400,
+      "queries_without_relevant_catalog_items": 16,
+      "mrr": 0.47341170634920615,
+      "ndcg_at_10": 0.4788324718564753,
+      "recall_at_10": 0.127038551350952,
+      "hit_at_10": 0.5275
+    },
+    "changed_requests": 351
+  },
+  "protected": {
+    "metrics": {
+      "queries": 400,
+      "queries_without_relevant_catalog_items": 16,
+      "mrr": 0.5655962301587301,
+      "ndcg_at_10": 0.42343344109461717,
+      "recall_at_10": 0.10950176865076149,
+      "hit_at_10": 0.7575
+    },
+    "changed_requests": 176
+  },
+  "policy": {
+    "weight": 1.0,
+    "margin": 0.5,
+    "limit": 1,
+    "mode": "protected"
+  },
+  "paired_95pct_vs_v9": {
+    "mrr": [
+      0.0,
+      0.0
+    ],
+    "ndcg_at_10": [
+      -0.0011896347725422265,
+      0.006573217672595971
+    ]
+  },
+  "protected_oracle": 0.47773443866775006,
+  "targets_met": false,
+  "selection_sha256": "2023cecd622ee411fb61a82b2caa28699c7895afedf068c6b880bda5a0d224dc"
+}

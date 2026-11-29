@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from ct_config import load_ct_paths    
+
 from src.dashboard.ab_test import analyze_ab_test  # noqa: E402
 from src.dashboard.ab_experiment import (  # noqa: E402
     summarize_experiment_csv, make_report, report_markdown, report_json, check_normal_approximation,
@@ -254,13 +256,21 @@ def render_ct(search, session, rec):
             st.caption("가상 재학습 트리거 기준 미도달")
         st.code('현재 버전 v1.0 → [실제 학습 스크립트 성공 확인 후] v1.1', language="text")
     else:
-        state_path = ROOT / "artifacts/ct_state.json"
-        candidate_logs = ROOT / "data/behavior_logs_enriched.csv"
-        logs_path = candidate_logs if candidate_logs.is_file() else ROOT / "data/events.csv"
-        candidate_metrics = ROOT / "data/recommendation_metrics.json"
-        metrics_path = candidate_metrics if candidate_metrics.is_file() else ROOT / "data/latest_metrics.json"
-        state = read_state(state_path)
-        st.caption(f"읽을 로그: {logs_path.relative_to(ROOT)} / 추천 지표: {metrics_path.relative_to(ROOT)}")
+        try:
+            ct_paths = load_ct_paths()
+
+            logs_path = ct_paths["logs_path"]
+            metrics_path = ct_paths["metrics_path"]
+            state_path = ct_paths["state_path"]
+
+            state = read_state(state_path)
+        except (OSError, ValueError) as exc:
+            st.error(f"CT 설정 또는 상태 파일을 읽을 수 없습니다: {exc}")
+            return
+
+        st.caption(f"감시 로그: {logs_path}")
+        st.caption(f"추천 지표: {metrics_path}")
+        st.caption(f"CT 상태: {state_path}")
         st.caption("파일은 자동으로 검증된 실험 결과가 아닙니다. 실제 모델 담당자의 평가 데이터인지 출처를 확인하세요.")
         try:
             observed_hit = read_hit_rate(metrics_path)
@@ -274,8 +284,8 @@ def render_ct(search, session, rec):
         else:
             st.success(f"파일 기반 HitRate@50={observed_hit:.3f}: 임계값 통과")
         a, b, c = st.columns(3)
-        a.metric("모델 버전", state.get("model_version", "v1.0"))
-        b.metric("재학습 이후 신규 로그", f"{state.get('new_logs_since_training', 0):,}건" if state["baseline_initialized"] else "기준 미등록")
+        a.metric("CT 기록 버전", state.get("model_version", "v1.0"))
+        b.metric("CT 기준점 이후 신규 로그", f"{state.get('new_logs_since_training', 0):,}건" if state["baseline_initialized"] else "기준 미등록")
         c.metric("재학습 필요", "대상" if state.get("training_due") else "대기")
         if state["baseline_initialized"]:
             progress = state.get("new_logs_since_training", 0) / NEW_LOGS_THRESHOLD
@@ -284,7 +294,7 @@ def render_ct(search, session, rec):
         elif logs_path.is_file():
             st.warning("초기 기준 로그가 등록되지 않았습니다. 기존 100만 건을 신규 로그로 오인하지 않도록 최초 한 번 기준 등록이 필요합니다.")
         else:
-            st.warning("로그 CSV가 없습니다. data/behavior_logs_enriched.csv 파일을 확인하세요.")
+            st.warning(f"로그 CSV가 없습니다. 감시 경로를 확인하세요: {logs_path}")
         left, right = st.columns(2)
         with left:
             if st.button("현재 로그를 초기 기준으로 등록", disabled=bool(state["baseline_initialized"] or not logs_path.is_file()), use_container_width=True):
@@ -309,6 +319,45 @@ def render_ct(search, session, rec):
             st.warning(alert)
         if state.get("training_error"):
             st.error(f"마지막 학습 오류: {state['training_error']}")
+
+        st.markdown("**마지막 학습 결과 검증 기록**")
+        last_run_id = state.get("last_training_run_id")
+
+        if not last_run_id:
+            st.info("현재 CT 상태에 기록된 학습 결과 검증 이력이 없습니다. 별도로 실행한 수동 학습 결과는 포함하지 않습니다.")
+        else:
+            st.caption(f"실행 ID: {last_run_id}")
+            st.caption(
+                f"완료 시각(UTC): "
+                f"{state.get('last_trained_at_utc', '기록 없음')}"
+            )
+
+            last_hit = state.get("last_training_hit_rate")
+            if (
+                isinstance(last_hit, (int, float))
+                and not isinstance(last_hit, bool)
+                and 0 <= last_hit <= 1
+            ):
+                st.metric(
+                    "마지막 학습 결과에 기록된 HitRate@50",
+                    f"{last_hit:.4f}",
+                )
+            else:
+                st.warning("마지막 학습 결과의 평가값을 확인할 수 없습니다.")
+
+            st.caption(
+                f"결과 기록 파일: "
+                f"{state.get('last_training_result_path', '기록 없음')}"
+            )
+            st.caption(
+                f"평가 지표 파일: "
+                f"{state.get('last_training_metrics_path', '기록 없음')}"
+            )
+            st.caption(
+                "저장된 결과 검증 기록입니다. "
+                "모델의 실제 로딩, 성능 개선 또는 API 반영 완료를 뜻하지 않습니다."
+            )
+
         if state.get("history"):
             st.markdown("**CT 이벤트 및 버전 변경 이력**")
             st.dataframe(pd.DataFrame(list(reversed(state["history"]))), hide_index=True, use_container_width=True)
@@ -317,28 +366,62 @@ def render_ct(search, session, rec):
         else:
             st.caption("아직 CT 이벤트 이력이 없습니다.")
         with st.expander("정기 실행 및 실제 모델 재학습 연결 방법"):
-            st.code("python ct_monitor.py --logs data/behavior_logs_enriched.csv --metrics data/recommendation_metrics.json --init-baseline", language="powershell")
-            st.code("python ct_monitor.py --logs data/behavior_logs_enriched.csv --metrics data/recommendation_metrics.json --watch --interval-sec 60", language="powershell")
-            st.caption("실제 학습을 실행하려면 검증된 스크립트 준비 후 CLI에 --train-command 옵션을 지정해야 합니다. 웹 화면에서는 임의 명령을 실행하지 않습니다.")
-            st.caption("명령이 종료 코드 0으로 끝나면 버전을 v1.0→v1.1로 갱신합니다. 새 모델의 품질 평가와 배포 승인까지 완료했다는 뜻은 아닙니다.")
+            st.code(
+                "python ct_monitor.py --init-baseline",
+                language="powershell",
+            )
+            st.code(
+                "python ct_monitor.py --watch --interval-sec 60",
+                language="powershell",
+            )
+            st.caption(
+                "실제 학습을 실행하려면 검증된 스크립트 준비 후 CLI에 "
+                "--train-command 옵션을 지정해야 합니다. "
+                "웹 화면에서는 임의 명령을 실행하지 않습니다."
+            )
+            st.caption(
+                "학습 명령 정상 종료 후, 이번 실행의 ID·모델 파일·평가 지표 검증을 "
+                "통과해야 CT 기록 버전을 갱신합니다. 실제 모델 로딩과 "
+                "성능 개선, API 반영 여부는 별도 확인이 필요합니다."
+            )
 
 
 
 def render_analytics(section: str):
-    try:
-        search = load_search_reports(ROOT)
-        session = load_session_report(ROOT)
-        rec = load_recommendation_metrics(ROOT)
-    except ValueError as exc:
-        st.error(str(exc))
-        return
-    if section == 'dashboard':
-        tabs = st.tabs(['🔎 검색 품질', '🎯 추천 품질', '🗂️ 세션 로그'])
-        for tab, renderer in zip(tabs, (render_search, render_rec, render_logs)):
-            with tab:
-                renderer(search, session, rec)
-    else:
-        tabs = st.tabs(['🧪 A/B 테스트', '🔄 CT 모니터링'])
-        for tab, renderer in zip(tabs, (render_ab, render_ct)):
-            with tab:
-                renderer(search, session, rec)
+    # analytics-ui-inline-v1
+    st.html('<style>\nbody:has(.st-key-analytics_page) [data-testid="stAppViewContainer"],body:has(.st-key-analytics_page) [data-testid="stHeader"]{background:#f8f6f4;color:#302b28}\nbody:has(.st-key-analytics_page) .block-container{max-width:1400px;padding:4.5rem 2rem 3rem}\nbody:has(.st-key-analytics_page) h1{background:linear-gradient(110deg,#eee5de,#f5f0eb);border:1px solid #e7dfd8;border-radius:16px;padding:26px 30px;font-size:30px;color:#302b28}\n.st-key-analytics_page [role="tablist"]{background:#f0ebe5;border:0;border-radius:12px;padding:5px;gap:6px;height:auto}\n.st-key-analytics_page [role="tab"]{border-radius:8px;min-height:44px;padding:10px 18px;color:#7b6b5f;white-space:nowrap}\n.st-key-analytics_page [role="tab"][aria-selected="true"]{background:white;color:#352e2b;box-shadow:0 2px 8px #352e2b0c}\n.st-key-analytics_page .react-aria-SelectionIndicator{display:none}\n.st-key-analytics_page [data-testid="stMetric"]{background:white;border:1px solid #e7dfd8;border-radius:12px;padding:18px;min-height:128px;box-sizing:border-box}\n.st-key-analytics_page [data-testid="stMetricLabel"] p{font-size:12px;color:#817366;white-space:normal}\n.st-key-analytics_page [data-testid="stMetricValue"]{font-size:28px;color:#352e2b;font-weight:700}\n.st-key-analytics_page [data-testid="stNumberInput"] input{background:white;color:#302b28;min-height:42px}\n.st-key-analytics_page [data-baseweb="input"]{border-color:#ded4cb;border-radius:9px}\n.st-key-analytics_page [data-testid="stRadio"] label:has(input){background:white;border:1px solid #e7dfd8;border-radius:9px;padding:8px 12px}\n.st-key-analytics_page [data-testid="stRadio"] label:has(input:checked){background:#f0e8df;border-color:#b59b86}\n.st-key-analytics_page [data-testid="stButton"] button,.st-key-analytics_page [data-testid="stDownloadButton"] button{border:1px solid #ded4cb;border-radius:9px;min-height:42px;padding:9px 14px}\n.st-key-analytics_page [data-testid="stDownloadButton"] button{background:#352e2b;color:white}\n.st-key-analytics_page [data-testid="stExpander"]{background:white;border:1px solid #e7dfd8;border-radius:12px}\n.st-key-analytics_page [data-testid="stAlert"]{border-radius:10px}\n.st-key-analytics_page [data-testid="stCaptionContainer"] p{font-size:12px;line-height:1.7;color:#817366;overflow-wrap:anywhere}\n.st-key-analytics_page [data-testid="stDataFrame"]{border:1px solid #e7dfd8;border-radius:10px;overflow:hidden}\n.st-key-analytics_page button:focus-visible{outline:3px solid #9b7d65;outline-offset:2px}\n@media(max-width:640px){body:has(.st-key-analytics_page) .block-container{padding:4.5rem 1rem 2rem}body:has(.st-key-analytics_page) h1{font-size:24px;padding:20px}.st-key-analytics_page [data-testid="stHorizontalBlock"]{flex-wrap:wrap;gap:12px}.st-key-analytics_page [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{flex:1 1 160px!important;width:auto!important;min-width:0!important}.st-key-analytics_page [data-testid="stMetricValue"]{font-size:24px}}\n</style>')
+    with st.container(key="analytics_page"):
+        if section == "dashboard":
+            try:
+                search = load_search_reports(ROOT)
+                session = load_session_report(ROOT)
+                rec = load_recommendation_metrics(ROOT)
+            except (ValueError, OSError) as exc:
+                st.error(f"평가 보고서를 읽을 수 없습니다: {exc}")
+                return
+
+            tabs = st.tabs([
+                "🔎 검색 품질",
+                "🎯 추천 품질",
+                "🗂️ 세션 로그",
+            ])
+
+            for tab, renderer in zip(
+                tabs,
+                (render_search, render_rec, render_logs),
+            ):
+                with tab:
+                    renderer(search, session, rec)
+
+        else:
+            tabs = st.tabs([
+                "🧪 A/B 테스트",
+                "🔄 CT 모니터링",
+            ])
+
+            for tab, renderer in zip(
+                tabs,
+                (render_ab, render_ct),
+            ):
+                with tab:
+                    renderer(None, None, None)

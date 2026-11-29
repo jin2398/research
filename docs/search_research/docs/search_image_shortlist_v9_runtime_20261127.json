@@ -1,0 +1,36 @@
+{
+  "parity_cases": 500,
+  "scope": "Windows local Torch HTTP, one request at a time",
+  "torch_threads": 4,
+  "warmup": 10,
+  "samples_per_repeat": 100,
+  "runs": [
+    {
+      "reference": {
+        "p50_ms": 119.122,
+        "p95_ms": 141.211,
+        "max_ms": 257.158
+      },
+      "rerank": {
+        "p50_ms": 120.141,
+        "p95_ms": 143.207,
+        "max_ms": 217.871
+      },
+      "changed_result_lists": 92
+    },
+    {
+      "reference": {
+        "p50_ms": 124.64,
+        "p95_ms": 151.657,
+        "max_ms": 162.79
+      },
+      "rerank": {
+        "p50_ms": 125.469,
+        "p95_ms": 153.253,
+        "max_ms": 194.147
+      },
+      "changed_result_lists": 92
+    }
+  ],
+  "p95_gate_passed": true
+}

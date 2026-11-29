@@ -1,0 +1,5 @@
+{
+  "artifacts/search/clip_hnsw_full/manifest.json": "e7ec7c9f859b5ca8a2b2ba33d1dea3fab0cc0d9530c70455c3ce2df869b776d7",
+  "artifacts/search/clip_hnsw_full/products.index": "36da86dae4da66adcc05f3ac52a7851fcf3aa45b9b7bed575ba681c01e8aa4a4",
+  "artifacts/search/clip_hnsw_full/products.jsonl": "5dc83b7a40b3bf4a356bc9b3eeeb8a6d44abdebab6a9bc9bd19439dbff7a5922"
+}

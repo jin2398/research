@@ -118,7 +118,7 @@ def report_markdown(report: dict[str, Any]) -> str:
         f"- 상대 Lift: {lift}\n"
         f"- 양측 p-value: {r['p_value']:.6g}\n"
         f"- 전환율 차이(Treatment - Control) 95% CI: {r['ci_low_pp']:+.2f}%p ~ {r['ci_high_pp']:+.2f}%p\n"
-        f"- 유의수준 0.05 미만: {'예' if r['significant_at_005'] else '아니오'}\n"
+        f"- 양측 p-value < 0.05: {'예' if r['significant_at_005'] else '아니오'}\n"
         f"- Z-test 정규 근사 표본수 권고 충족: {'예' if report['normal_approximation_sufficient'] else '아니오'}\n\n"
         "## 해석 유의 사항\n\n"
         "양측 두 비율 Z-test 및 Newcombe–Wilson 신뢰구간을 사용했습니다. "

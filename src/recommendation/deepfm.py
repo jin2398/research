@@ -221,6 +221,19 @@ class Ranker:
 
     @classmethod
     def load(cls, config: Stage12Config, items: ItemTable, popularity: np.ndarray) -> "Ranker":
+        """저장된 체크포인트(deepfm.pt)로 서빙용 Ranker를 만드는 대체 생성자.
+
+        API 서버는 시작할 때 학습된 모델을 파일에서 한 번 읽어야 한다. 그 과정은
+        (1) 체크포인트 읽기 -> (2) 학습 때와 같은 피처 정의(FeatureBuilder) 재구성
+        -> (3) 같은 구조의 DeepFM을 만들고 가중치 로드 -> (4) 설정의 점수 혼합 비율 적용
+        순서다. 생성자(__init__)는 이미 만들어진 모델만 받게 두고 파일 로딩은 여기로
+        분리했기 때문에, 테스트나 학습 직후에는 메모리의 모델을 바로 넘길 수 있다.
+        @classmethod는 이런 "파일에서 객체를 만드는 생성자"에 쓰는 파이썬 관례다
+        (예: dict.fromkeys, datetime.fromisoformat).
+
+        popularity는 요청 시점의 상품 인기도라 체크포인트가 아니라 호출 측에서 받는다
+        (오프라인 평가 = train+valid 기준, 서빙 = 전체 로그 기준).
+        """
         ckpt = torch.load(config.output_dir / DEEPFM_FILE, map_location="cpu", weights_only=False)
         fb = FeatureBuilder(items, popularity, ckpt["n_persona"], ckpt["n_preferred"])
         model = DeepFM(fb.spec.cardinalities, len(DENSE_FIELDS), ckpt["params"])

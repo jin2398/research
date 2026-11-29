@@ -1,0 +1,501 @@
+{
+  "model_sha256": "dbab73bbb464dca24b27cc5af9fb6f8db5d762229fd91aeced1708bcce4ad57c",
+  "index_sha256": "36da86dae4da66adcc05f3ac52a7851fcf3aa45b9b7bed575ba681c01e8aa4a4",
+  "metadata_sha256": "5dc83b7a40b3bf4a356bc9b3eeeb8a6d44abdebab6a9bc9bd19439dbff7a5922",
+  "classes": {
+    "category_small": [
+      "Alice band",
+      "Backpack",
+      "Bag",
+      "Ballerinas",
+      "Beanie",
+      "Belt",
+      "Bikini top",
+      "Blazer",
+      "Blouse",
+      "Bodysuit",
+      "Bootie",
+      "Boots",
+      "Bra",
+      "Bra extender",
+      "Bracelet",
+      "Braces",
+      "Bucket hat",
+      "Cap",
+      "Cap/peaked",
+      "Cardigan",
+      "Clothing mist",
+      "Coat",
+      "Costumes",
+      "Cross-body bag",
+      "Dog Wear",
+      "Dog wear",
+      "Dress",
+      "Dungarees",
+      "Earring",
+      "Earrings",
+      "Eyeglasses",
+      "Felt hat",
+      "Flat shoe",
+      "Flat shoes",
+      "Flip flop",
+      "Garment Set",
+      "Giftbox",
+      "Gloves",
+      "Hair clip",
+      "Hair string",
+      "Hair ties",
+      "Hair/alice band",
+      "Hairband",
+      "Hat/beanie",
+      "Hat/brim",
+      "Headband",
+      "Heeled sandals",
+      "Heels",
+      "Hoodie",
+      "Jacket",
+      "Jumpsuit/Playsuit",
+      "Keychain",
+      "Leggings/Tights",
+      "Long John",
+      "Marker pen",
+      "Mobile case",
+      "Necklace",
+      "Night gown",
+      "Nipple covers",
+      "Other accessories",
+      "Other shoe",
+      "Outdoor Waistcoat",
+      "Outdoor trousers",
+      "Polo shirt",
+      "Pumps",
+      "Pyjama bottom",
+      "Pyjama jumpsuit/playsuit",
+      "Pyjama set",
+      "Ring",
+      "Robe",
+      "Sandals",
+      "Sarong",
+      "Scarf",
+      "Sewing kit",
+      "Shirt",
+      "Shorts",
+      "Shoulder bag",
+      "Side table",
+      "Skirt",
+      "Slippers",
+      "Sneakers",
+      "Socks",
+      "Stain remover spray",
+      "Straw hat",
+      "Sunglasses",
+      "Sweater",
+      "Swimsuit",
+      "Swimwear bottom",
+      "Swimwear set",
+      "T-shirt",
+      "Tailored Waistcoat",
+      "Tie",
+      "Top",
+      "Tote bag",
+      "Trousers",
+      "Umbrella",
+      "Underdress",
+      "Underwear Tights",
+      "Underwear body",
+      "Underwear bottom",
+      "Underwear corset",
+      "Underwear set",
+      "Unknown",
+      "Vest top",
+      "Wallet",
+      "Washing bag",
+      "Watch",
+      "Waterbottle",
+      "Wedge",
+      "Weekend/Gym bag",
+      "Wireless earphone case",
+      "Wood balls",
+      "Zipper head"
+    ],
+    "color": [
+      "Beige",
+      "Black",
+      "Blue",
+      "Bronze/Copper",
+      "Dark Beige",
+      "Dark Blue",
+      "Dark Green",
+      "Dark Grey",
+      "Dark Orange",
+      "Dark Pink",
+      "Dark Purple",
+      "Dark Red",
+      "Dark Turquoise",
+      "Dark Yellow",
+      "Gold",
+      "Green",
+      "Greenish Khaki",
+      "Grey",
+      "Greyish Beige",
+      "Light Beige",
+      "Light Blue",
+      "Light Green",
+      "Light Grey",
+      "Light Orange",
+      "Light Pink",
+      "Light Purple",
+      "Light Red",
+      "Light Turquoise",
+      "Light Yellow",
+      "Off White",
+      "Orange",
+      "Other",
+      "Other Blue",
+      "Other Green",
+      "Other Orange",
+      "Other Pink",
+      "Other Purple",
+      "Other Red",
+      "Other Turquoise",
+      "Other Yellow",
+      "Pink",
+      "Purple",
+      "Red",
+      "Silver",
+      "Transparent",
+      "Turquoise",
+      "Unknown",
+      "White",
+      "Yellow",
+      "Yellowish Brown"
+    ],
+    "pattern": [
+      "All over pattern",
+      "Application/3D",
+      "Argyle",
+      "Chambray",
+      "Check",
+      "Colour blocking",
+      "Contrast",
+      "Denim",
+      "Dot",
+      "Embroidery",
+      "Front print",
+      "Glittering/Metallic",
+      "Hologram",
+      "Jacquard",
+      "Lace",
+      "Melange",
+      "Mesh",
+      "Metallic",
+      "Mixed solid/pattern",
+      "Neps",
+      "Other pattern",
+      "Other structure",
+      "Placement print",
+      "Sequin",
+      "Slub",
+      "Solid",
+      "Stripe",
+      "Transparent",
+      "Treatment",
+      "Unknown"
+    ]
+  },
+  "train_products": 50723,
+  "calibration_products": 5593,
+  "selected_epoch": {
+    "epoch": 23,
+    "accuracy": [
+      0.8033255934715271,
+      0.7057035565376282,
+      0.7974253296852112
+    ],
+    "joint_accuracy": 0.46164849400520325,
+    "cross_entropy_sum": 2.316048502922058
+  },
+  "curve": [
+    {
+      "epoch": 1,
+      "accuracy": [
+        0.7491507530212402,
+        0.6608260273933411,
+        0.7845520973205566
+      ],
+      "joint_accuracy": 0.39710351824760437,
+      "cross_entropy_sum": 2.779798746109009
+    },
+    {
+      "epoch": 2,
+      "accuracy": [
+        0.7766851186752319,
+        0.6847845315933228,
+        0.7900947332382202
+      ],
+      "joint_accuracy": 0.428392618894577,
+      "cross_entropy_sum": 2.541344106197357
+    },
+    {
+      "epoch": 3,
+      "accuracy": [
+        0.7868764400482178,
+        0.6899695992469788,
+        0.7917039394378662
+      ],
+      "joint_accuracy": 0.4398355185985565,
+      "cross_entropy_sum": 2.445185601711273
+    },
+    {
+      "epoch": 4,
+      "accuracy": [
+        0.7902735471725464,
+        0.6869301199913025,
+        0.7933130860328674
+      ],
+      "joint_accuracy": 0.43768996000289917,
+      "cross_entropy_sum": 2.412373125553131
+    },
+    {
+      "epoch": 5,
+      "accuracy": [
+        0.7925978899002075,
+        0.6922939419746399,
+        0.7917039394378662
+      ],
+      "joint_accuracy": 0.4425174295902252,
+      "cross_entropy_sum": 2.3804901242256165
+    },
+    {
+      "epoch": 6,
+      "accuracy": [
+        0.7909887433052063,
+        0.6960486173629761,
+        0.7951010465621948
+      ],
+      "joint_accuracy": 0.4453781545162201,
+      "cross_entropy_sum": 2.356288492679596
+    },
+    {
+      "epoch": 7,
+      "accuracy": [
+        0.7956374287605286,
+        0.6994457244873047,
+        0.7927767038345337
+      ],
+      "joint_accuracy": 0.44823887944221497,
+      "cross_entropy_sum": 2.336075723171234
+    },
+    {
+      "epoch": 8,
+      "accuracy": [
+        0.79581618309021,
+        0.7026640176773071,
+        0.7893795967102051
+      ],
+      "joint_accuracy": 0.44823887944221497,
+      "cross_entropy_sum": 2.3412551283836365
+    },
+    {
+      "epoch": 9,
+      "accuracy": [
+        0.7976041436195374,
+        0.7015912532806396,
+        0.7972465753555298
+      ],
+      "joint_accuracy": 0.4525299370288849,
+      "cross_entropy_sum": 2.341915547847748
+    },
+    {
+      "epoch": 10,
+      "accuracy": [
+        0.8006436824798584,
+        0.7030216455459595,
+        0.7954586148262024
+      ],
+      "joint_accuracy": 0.45556947588920593,
+      "cross_entropy_sum": 2.321235239505768
+    },
+    {
+      "epoch": 11,
+      "accuracy": [
+        0.8033255934715271,
+        0.6990881562232971,
+        0.79581618309021
+      ],
+      "joint_accuracy": 0.4557482600212097,
+      "cross_entropy_sum": 2.322885513305664
+    },
+    {
+      "epoch": 12,
+      "accuracy": [
+        0.8006436824798584,
+        0.698194146156311,
+        0.7965313792228699
+      ],
+      "joint_accuracy": 0.4516359865665436,
+      "cross_entropy_sum": 2.320045053958893
+    },
+    {
+      "epoch": 13,
+      "accuracy": [
+        0.798855721950531,
+        0.7023064494132996,
+        0.7945646047592163
+      ],
+      "joint_accuracy": 0.4557482600212097,
+      "cross_entropy_sum": 2.31606924533844
+    },
+    {
+      "epoch": 14,
+      "accuracy": [
+        0.8026103973388672,
+        0.7021276354789734,
+        0.7940282225608826
+      ],
+      "joint_accuracy": 0.45539066195487976,
+      "cross_entropy_sum": 2.317900598049164
+    },
+    {
+      "epoch": 15,
+      "accuracy": [
+        0.8006436824798584,
+        0.7049883604049683,
+        0.7965313792228699
+      ],
+      "joint_accuracy": 0.4550330638885498,
+      "cross_entropy_sum": 2.323390483856201
+    },
+    {
+      "epoch": 16,
+      "accuracy": [
+        0.8042195439338684,
+        0.7024852633476257,
+        0.7970677614212036
+      ],
+      "joint_accuracy": 0.460039347410202,
+      "cross_entropy_sum": 2.322814464569092
+    },
+    {
+      "epoch": 17,
+      "accuracy": [
+        0.8035044074058533,
+        0.7083854675292969,
+        0.7949222326278687
+      ],
+      "joint_accuracy": 0.46182727813720703,
+      "cross_entropy_sum": 2.3202205896377563
+    },
+    {
+      "epoch": 18,
+      "accuracy": [
+        0.7999284863471985,
+        0.701948881149292,
+        0.796710193157196
+      ],
+      "joint_accuracy": 0.4543178975582123,
+      "cross_entropy_sum": 2.3225497603416443
+    },
+    {
+      "epoch": 19,
+      "accuracy": [
+        0.804040789604187,
+        0.7044519782066345,
+        0.7959949970245361
+      ],
+      "joint_accuracy": 0.4603969156742096,
+      "cross_entropy_sum": 2.319658637046814
+    },
+    {
+      "epoch": 20,
+      "accuracy": [
+        0.802431583404541,
+        0.7042732238769531,
+        0.7979617118835449
+      ],
+      "joint_accuracy": 0.4584301710128784,
+      "cross_entropy_sum": 2.3218533992767334
+    },
+    {
+      "epoch": 21,
+      "accuracy": [
+        0.802431583404541,
+        0.7074915170669556,
+        0.7961738109588623
+      ],
+      "joint_accuracy": 0.46093329787254333,
+      "cross_entropy_sum": 2.317367732524872
+    },
+    {
+      "epoch": 22,
+      "accuracy": [
+        0.8033255934715271,
+        0.7044519782066345,
+        0.7974253296852112
+      ],
+      "joint_accuracy": 0.4612908959388733,
+      "cross_entropy_sum": 2.320486545562744
+    },
+    {
+      "epoch": 23,
+      "accuracy": [
+        0.8033255934715271,
+        0.7057035565376282,
+        0.7974253296852112
+      ],
+      "joint_accuracy": 0.46164849400520325,
+      "cross_entropy_sum": 2.316048502922058
+    },
+    {
+      "epoch": 24,
+      "accuracy": [
+        0.8029680252075195,
+        0.7071338891983032,
+        0.79581618309021
+      ],
+      "joint_accuracy": 0.462184876203537,
+      "cross_entropy_sum": 2.3169605135917664
+    },
+    {
+      "epoch": 25,
+      "accuracy": [
+        0.8026103973388672,
+        0.7060611248016357,
+        0.796710193157196
+      ],
+      "joint_accuracy": 0.46182727813720703,
+      "cross_entropy_sum": 2.316196084022522
+    },
+    {
+      "epoch": 26,
+      "accuracy": [
+        0.8033255934715271,
+        0.7057035565376282,
+        0.7976041436195374
+      ],
+      "joint_accuracy": 0.46164849400520325,
+      "cross_entropy_sum": 2.3172768354415894
+    },
+    {
+      "epoch": 27,
+      "accuracy": [
+        0.8052923083305359,
+        0.7062399387359619,
+        0.7970677614212036
+      ],
+      "joint_accuracy": 0.4636152386665344,
+      "cross_entropy_sum": 2.3184608221054077
+    },
+    {
+      "epoch": 28,
+      "accuracy": [
+        0.8054711222648621,
+        0.7064187526702881,
+        0.7970677614212036
+      ],
+      "joint_accuracy": 0.4645092189311981,
+      "cross_entropy_sum": 2.317792594432831
+    }
+  ],
+  "partition": "v3 training families only; v7 calibration uses a separate family hash"
+}

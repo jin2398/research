@@ -1,0 +1,5 @@
+{
+  "logs_path": "data/ct_training_logs.csv",
+  "metrics_path": "data/recommendation_metrics.json",
+  "state_path": "artifacts/ct_integrated_state.json"
+}

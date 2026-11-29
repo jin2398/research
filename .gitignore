@@ -27,3 +27,10 @@ artifacts/recommendation/stage12/stage2_test_candidates.npz
 # GitHub 100MB 제한 초과 파일
 data/behavior_logs.csv
 artifacts/search/clip_hnsw_full/products.index
+
+# CT 실행 산출물 (로컬 재생성, 대용량)
+artifacts/ct_manual_runs/
+artifacts/ct_prepare_checks/
+data/ct_training_logs.csv
+work/
+*.bak

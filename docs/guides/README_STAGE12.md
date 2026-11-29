@@ -13,12 +13,12 @@ Multi-Stage 추천의 앞 두 단계를 담당하는 모듈입니다.
 | 지표 (test 사용자 8,054명) | 목표 | 결과 | |
 |---|---|---|---|
 | Recall@300 (Two-Tower + FAISS) | ≥ 0.30 | 0.2315 | ❌ 인기도 0.0758 대비 +205%. 데이터 상한 분석상 0.27 근처가 한계 (리포트 4-2절) |
-| 후보 300개 추출 p95 | ≤ 100 ms | 3.5 ms | ✅ |
+| 후보 300개 추출 p95 | ≤ 100 ms | 2.4 ms | ✅ |
 | Ranking AUC (DeepFM) | ≥ 0.70 | 0.7482 | ✅ |
-| HitRate@50 (Stage 1→2→3) | ≥ 0.20 | 0.2703 | ✅ |
-| NDCG@50 (Stage 1→2→3) | ≥ 0.08 | 0.0243 | ❌ |
-| Coverage (Stage 1→2→3) | ≥ 0.20 | 0.2759 | ✅ |
-| 추천 전체 p95 (HTTP 제외) | ≤ 200 ms | 17.5 ms | ✅ |
+| HitRate@50 (Stage 1→2→3) | ≥ 0.20 | 0.2763 | ✅ |
+| NDCG@50 (Stage 1→2→3) | ≥ 0.08 | 0.0253 | ❌ |
+| Coverage (Stage 1→2→3) | ≥ 0.20 | 0.2536 | ✅ |
+| 추천 전체 p95 (HTTP 제외) | ≤ 200 ms | 15.0 ms | ✅ |
 
 실측 결과는 `data/recommendation_metrics.json`에 저장되며, 대시보드와 `ct_monitor.py`가 이 파일을 읽습니다(예시값 아님).
 
@@ -77,10 +77,10 @@ python -m src.recommendation.pipeline bench --calls 100 --save                  
 ## 4. Stage 3 (Re-ranking) 연동
 
 - Stage 2 출력은 `[(product_id, score)]`, score = DeepFM p_ctr (0~1, 높을수록 좋음), 사용자당 최대 320개입니다.
-- 후보 풀에는 FAISS 상위 300개와, 그 안에 없는 사용자의 최근 클릭 상품 최대 20개가 들어갑니다(재방문 신호, `config/stage12.yaml` → `deepfm.recent_candidates`). 이 옵션으로 최종 Coverage가 0.17 → 0.28, HitRate@50이 0.260 → 0.270이 됐습니다.
+- 후보 풀에는 FAISS 상위 300개와, 그 안에 없는 사용자의 최근 클릭 상품 최대 20개가 들어갑니다(재방문 신호, `config/stage12.yaml` → `deepfm.recent_candidates`). 이 옵션으로 최종 Coverage가 0.17 → 0.28, HitRate@50이 0.260 → 0.270이 됐습니다(이전 Stage 3 설정 기준).
 - 실제 Stage 2 후보로 측정한 Stage 3 결과는 `docs/stage12_eval.json`의 `two_tower+deepfm+stage3`에 있습니다.
-  - HitRate@50 0.2703, NDCG@50 0.0243, Coverage 0.2759, 같은 카테고리 3연속 위반 0건, 목록당 탐색 슬롯 2.0 · 신상품 1.0
-  - 같은 후보를 Stage 3 없이 쓰면 HitRate@50 0.2832 / NDCG@50 0.0275 / Coverage 0.2115입니다. Stage 3 기본값(세션 가중 0.6, 탐색 슬롯 2)은 인기도 후보 기준으로 튜닝된 값이라, 이 후보로 다시 튜닝할 여지가 있습니다.
+  - HitRate@50 0.2763, NDCG@50 0.0253, Coverage 0.2536, 같은 카테고리 3연속 위반 0건, 목록당 탐색 슬롯 1.0 · 신상품 1.0 (2026-11-29 재측정)
+  - 같은 후보를 Stage 3 없이 쓰면 HitRate@50 0.2832 / NDCG@50 0.0275 / Coverage 0.2115입니다. 현재 Stage 3 설정(탐색 슬롯 1, 세션 가중 0.3, rank 정규화)은 이 후보로 다시 튜닝된 값이며, 이전 설정(탐색 2, 가중 0.6)보다 HitRate 손실이 작습니다(0.013 → 0.007).
 
 ```python
 from src.recommendation.pipeline import RecommendationService
@@ -97,7 +97,7 @@ from fastapi import FastAPI, Query
 from src.recommendation.pipeline import RecommendationService
 
 app = FastAPI()
-svc = RecommendationService()            # 기동 약 10초
+svc = RecommendationService()            # 기동 약 9초
 
 @app.get("/api/recommend")
 def recommend(user_id: str, top_n: int = Query(10, ge=1, le=100)):
@@ -136,7 +136,7 @@ def recommend(user_id: str, top_n: int = Query(10, ge=1, le=100)):
   python ct_monitor.py --logs data/behavior_logs.csv --train-command "python -m src.recommendation.pipeline retrain"
   ```
 - **A/B 테스트 전략 후보:** `RecommendationService(use_stage3=False)`(Stage 2까지) vs 기본(Stage 3 포함), 또는 `deepfm.recent_candidates` 0 vs 20.
-- **알려진 테스트 실패:** `tests/test_storefront_html.py::test_demo_standalone_is_the_same_html`은 실제 `data/` 폴더를 읽기 때문에, `data/recommendation_metrics.json`이 생긴 뒤로 화면에 `0.2703`이 표시되어 스냅샷과 달라집니다 (파일을 치우면 통과). 테스트가 임시 폴더를 쓰도록 바꾸거나 스냅샷을 갱신해야 합니다. 나머지 테스트 67개는 통과합니다(`test_search_bridge.py`는 fastapi 미설치 환경에서 제외).
+- **알려진 테스트 실패:** `tests/test_storefront_html.py::test_demo_standalone_is_the_same_html`은 실제 `data/` 폴더를 읽기 때문에, `data/recommendation_metrics.json`이 생긴 뒤로 화면에 실측 HitRate(`0.2763`)가 표시되어 스냅샷과 달라집니다 (파일을 치우면 통과). 테스트가 임시 폴더를 쓰도록 바꾸거나 스냅샷을 갱신해야 합니다. 나머지 테스트 67개는 통과합니다(`test_search_bridge.py`는 fastapi 미설치 환경에서 제외).
 
 ## 7. 한계
 

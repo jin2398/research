@@ -21,7 +21,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from PIL import Image
+
 from .catalog import CatalogItem, load_catalog
+
+ImageSource = str | Path | Image.Image
 
 
 @dataclass(frozen=True, slots=True)
@@ -41,6 +45,8 @@ class SearchConfig:
     ef_search: int
     hybrid_text_weight: float
     normalize_korean_text: bool = False
+    image_backend: str = "torch"
+    onnx_model_path: Path | None = None
 
     @classmethod
     def from_yaml(cls, path: Path) -> "SearchConfig":
@@ -66,12 +72,16 @@ class SearchConfig:
             ef_search=int(values["ef_search"]),
             hybrid_text_weight=float(values["hybrid_text_weight"]),
             normalize_korean_text=bool(values.get("normalize_korean_text", False)),
+            image_backend=os.environ.get("SEARCH_IMAGE_BACKEND") or str(values.get("image_backend", "torch")),
+            onnx_model_path=Path(os.environ.get("SEARCH_ONNX_PATH") or values.get("onnx_model_path", "artifacts/search/clip_vision_fp32.onnx")),
         )
         if min(config.batch_size, config.checkpoint_every_batches,
                config.hnsw_m) < 1:
             raise ValueError("batch_size, checkpoint interval and hnsw_m must be positive")
         if not 0 <= config.hybrid_text_weight <= 1:
             raise ValueError("hybrid_text_weight must be between 0 and 1")
+        if config.image_backend not in {"torch", "onnx"}:
+            raise ValueError("image_backend must be torch or onnx")
         return config
 
 
@@ -88,7 +98,8 @@ class ClipEncoder:
     def __init__(self, model_name: str, device: str = "cpu",
                  cache_dir: Path | None = None,
                  local_files_only: bool = True,
-                 normalize_korean_text: bool = False) -> None:
+                 normalize_korean_text: bool = False,
+                 image_backend: str = "torch", onnx_model_path: Path | None = None) -> None:
         if cache_dir is not None:
             if not cache_dir.is_dir():
                 cache_dir.mkdir(parents=True, exist_ok=True)
@@ -109,12 +120,64 @@ class ClipEncoder:
             model_name, cache_dir=str(cache_dir) if cache_dir else None,
             local_files_only=local_files_only, use_fast=False,
         )
+        from .clip_pixels import ClipPixels
+
+        self.image_pixels = ClipPixels.from_processor(self.processor.image_processor)
         self.model = CLIPModel.from_pretrained(
             model_name, cache_dir=str(cache_dir) if cache_dir else None,
             local_files_only=local_files_only,
         ).to(self.device).eval()
         self.dimension = int(self.model.config.projection_dim)
+        self.model_name = model_name
         self.normalize_korean_text = normalize_korean_text
+        self.image_session = None
+        self.active_image_backend = "torch"
+        if image_backend == "onnx":
+            if onnx_model_path is None:
+                raise ValueError("ONNX image backend needs an onnx_model_path")
+            self.enable_onnx(onnx_model_path)
+
+    def enable_onnx(self, model_path: Path) -> None:
+        """Optional CPU FP32 vision backend; a missing model never silently falls back."""
+        if not model_path.is_file():
+            raise FileNotFoundError(f"ONNX vision model missing: {model_path}")
+        if self.device.type != "cpu":
+            raise ValueError("This ONNX vision backend is CPU-only")
+        from hashlib import file_digest
+        manifest = json.loads(model_path.with_suffix(".manifest.json").read_text(encoding="utf-8"))
+        with model_path.open("rb") as handle:
+            digest = file_digest(handle, "sha256").hexdigest()
+        if (not manifest.get("validated") or manifest.get("sha256") != digest
+                or manifest.get("model_name") != self.model_name
+                or manifest.get("dimension") != self.dimension):
+            raise ValueError("ONNX model lacks matching, validated provenance")
+        if manifest.get("weights_file"):
+            weight_name = manifest["weights_file"]
+            if Path(weight_name).name != weight_name:
+                raise ValueError("Invalid ONNX external weights path")
+            with (model_path.parent / weight_name).open("rb") as handle:
+                weights_digest = file_digest(handle, "sha256").hexdigest()
+            if weights_digest != manifest.get("weights_sha256"):
+                raise ValueError("ONNX external weights failed provenance verification")
+        import onnxruntime as ort
+
+        # Tune the optional vision executor independently of the Torch text
+        # encoder and recommendation models in the same process.
+        threads = int(os.environ.get("SEARCH_ONNX_THREADS", self.torch.get_num_threads()))
+        if threads < 1:
+            raise ValueError("SEARCH_ONNX_THREADS must be a positive integer")
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = threads
+        options.inter_op_num_threads = 1
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
+        options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        session = ort.InferenceSession(str(model_path), sess_options=options,
+                                       providers=["CPUExecutionProvider"])
+        if session.get_inputs()[0].name != "pixel_values" or session.get_outputs()[0].name != "image_features":
+            raise ValueError("Unexpected ONNX image model inputs/outputs")
+        self.image_session = session
+        self.active_image_backend = "onnx"
 
     def _as_vectors(self, result: Any) -> Any:
         tensor = _feature_tensor(result)
@@ -138,18 +201,35 @@ class ClipEncoder:
             result = self.model.get_text_features(**values)
         return self._as_vectors(result)
 
-    def encode_images(self, paths: list[Path]) -> Any:
+    def encode_images(self, paths: list[ImageSource]) -> Any:
         if not paths:
             raise ValueError("paths must not be empty")
         from PIL import Image
 
         with ExitStack() as stack:
-            images = [stack.enter_context(Image.open(path)).convert("RGB")
-                      for path in paths]
-            values = self.processor(images=images, return_tensors="pt")
-            values = {key: value.to(self.device) for key, value in values.items()}
+            images = []
+            for source in paths:
+                image = source if isinstance(source, Image.Image) else stack.enter_context(Image.open(source))
+                if image.mode != "RGB":
+                    image = image.convert("RGB")
+                    stack.callback(image.close)
+                images.append(image)
+            # The reference processor infers channels from the first dimension;
+            # preserve its behavior for ambiguous one- and three-pixel heights.
+            image_pixels = getattr(self, "image_pixels", None)
+            if image_pixels is not None and images[0].height not in (1, 3):
+                pixel_values = self.torch.from_numpy(image_pixels(images))
+            else:
+                pixel_values = self.processor(images=images, return_tensors="pt")["pixel_values"]
+            if self.image_session is not None:
+                vectors = self.image_session.run(["image_features"],
+                    {"pixel_values": pixel_values.numpy()})[0].astype("float32", copy=False)
+                norms = self.np.linalg.norm(vectors, axis=1, keepdims=True)
+                if self.np.any(norms == 0):
+                    raise ValueError("ONNX returned a zero-length image embedding")
+                return self.np.ascontiguousarray(vectors / norms)
             with self.torch.inference_mode():
-                result = self.model.get_image_features(**values)
+                result = self.model.get_image_features(pixel_values=pixel_values.to(self.device))
         return self._as_vectors(result)
 
 
@@ -278,7 +358,7 @@ def build_index(config: SearchConfig, *, limit: int | None = None,
 class ClipFaissSearch:
     """Adapter callable by the serving teammate for POST /api/search."""
 
-    def __init__(self, config: SearchConfig) -> None:
+    def __init__(self, config: SearchConfig, *, enable_color_rerank: bool = False) -> None:
         import faiss
 
         self.config = config
@@ -295,14 +375,20 @@ class ClipFaissSearch:
         self.encoder = ClipEncoder(config.model_name, config.device,
                                    config.model_cache_dir,
                                    config.model_local_files_only,
-                                   normalize_korean_text=config.normalize_korean_text)
+                                   normalize_korean_text=config.normalize_korean_text,
+                                   image_backend=config.image_backend, onnx_model_path=config.onnx_model_path)
         if self.index.d != self.encoder.dimension:
             raise ValueError("Index and model embedding dimensions differ")
+        self.image_color_ranking = None
+        if enable_color_rerank:
+            from .image_expanded_serving import load_image_ranker
+
+            self.image_color_ranking = load_image_ranker(folder, self.products)
 
     def search(
         self,
         query_text: str | None = None,
-        query_image_path: str | None = None,
+        query_image_path: ImageSource | None = None,
         top_k: int = 10,
     ) -> dict[str, Any]:
         import numpy as np
@@ -316,8 +402,21 @@ class ClipFaissSearch:
 
         text_vector = (self.encoder.encode_texts([text_query])
                        if text_query else None)
-        image_vector = (self.encoder.encode_images([Path(query_image_path)])
-                        if query_image_path else None)
+        color_ranker = getattr(self, "image_color_ranking", None) if not text_query else None
+        if color_ranker is not None and query_image_path is not None:
+            from .image_color_prior import describe_color
+
+            with ExitStack() as stack:
+                photo = (query_image_path if isinstance(query_image_path, Image.Image)
+                         else stack.enter_context(Image.open(query_image_path)))
+                if photo.mode != "RGB":
+                    photo = stack.enter_context(photo.convert("RGB"))
+                describe = getattr(color_ranker, "describe_image", describe_color)
+                descriptor = describe(photo)
+                image_vector = self.encoder.encode_images([photo])
+        else:
+            image_vector = (self.encoder.encode_images([query_image_path])
+                            if query_image_path else None)
         if text_vector is not None and image_vector is not None:
             kind = "hybrid"
             weight = self.config.hybrid_text_weight
@@ -332,7 +431,10 @@ class ClipFaissSearch:
         else:
             kind, query_vector = "image", image_vector
 
-        scores, indices = self.index.search(query_vector, min(top_k, self.index.ntotal))
+        if color_ranker is not None:
+            scores, indices = color_ranker.search(self.index, query_vector, descriptor, top_k)
+        else:
+            scores, indices = self.index.search(query_vector, min(top_k, self.index.ntotal))
         results = []
         for score, number in zip(scores[0], indices[0]):
             if number < 0:
@@ -346,6 +448,8 @@ class ClipFaissSearch:
             })
         return {
             "search_type": kind,
+            "image_color_reranked": color_ranker is not None,
+            "image_ranking_method": getattr(color_ranker, "method_name", None),
             "results": results,
             "latency_ms": round((time.perf_counter() - started) * 1000, 3),
             "total_count": len(results),
@@ -367,6 +471,7 @@ def main() -> None:
     query.add_argument("--text")
     query.add_argument("--image", help="Local query image path")
     query.add_argument("--top-k", type=int, default=10)
+    query.add_argument("--color-rerank", action="store_true", help="Use verified photo-color ranking for image-only search")
     args = parser.parse_args()
     config = SearchConfig.from_yaml(args.config)
     if args.action == "build":
@@ -375,7 +480,7 @@ def main() -> None:
             config = replace(config, model_local_files_only=False)
         result = build_index(config, limit=args.limit, resume=args.resume)
     else:
-        result = ClipFaissSearch(config).search(args.text, args.image, args.top_k)
+        result = ClipFaissSearch(config, enable_color_rerank=args.color_rerank).search(args.text, args.image, args.top_k)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 
