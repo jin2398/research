@@ -26,6 +26,7 @@ from ct_monitor import (  # noqa: E402
     read_state, read_hit_rate, monitor_once, assess_ct,
     HIT_RATE_THRESHOLD, NEW_LOGS_THRESHOLD,
 )
+from src.dashboard.log_timeseries import render_log_timeseries  # noqa: E402
 from src.dashboard.integration import (  # noqa: E402
     load_recommendation_metrics, load_search_reports, load_session_report,
     read_json, search_compare_rows,
@@ -150,6 +151,7 @@ def render_logs(search, session, rec):
             st.warning(msg)
     else:
         st.info("docs/split_report.json이 있으면 분할 리포트를 보여줍니다.")
+    render_log_timeseries()
 
 
 
