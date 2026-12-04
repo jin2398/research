@@ -31,14 +31,15 @@ def test_text_search_contract(monkeypatch):
 def test_image_search_contract(monkeypatch):
     seen={}
     def mock_search(*,query='',image=None,top_k=20):
-        seen.update(query=query,image=isinstance(image,Image.Image) or bool(image and image.is_file()),top_k=top_k)
+        assert isinstance(image, Image.Image)
+        seen.update(query=query, mode=image.mode, pixel=image.getpixel((0,0)), top_k=top_k)
         return {'results':[],'search_type':'image'}
     monkeypatch.setattr(bridge,'execute_search',mock_search)
     image=Image.new('RGB',(8,8),'white')
     buff=io.BytesIO();image.save(buff,format='PNG')
     response=client.post('/api/search',data={'mode':'image','top_k':'10'},files={'file':('query.png',buff.getvalue(),'image/png')})
     assert response.status_code==200
-    assert seen=={'query':'','image':True,'top_k':10}
+    assert seen=={'query':'','mode':'RGB','pixel':(255,255,255),'top_k':10}
 
 
 def test_hybrid_requires_text_and_image():

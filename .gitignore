@@ -43,3 +43,12 @@ artifacts/ct_deployment/
 
 # 시연용 상품 썸네일 (scripts/make_thumbnails.py 로 생성, 약 1~1.5GB)
 data/product_images/
+
+# Local search evaluation inputs, checkpoints, and machine-specific settings
+/search.local.bat
+/data/products.csv
+/data/search_eval/
+/artifacts/search/clip_vision_fp32.*
+/artifacts/search/image_attributes_v3.*
+/artifacts/search/image_texture_classifier_v10.*
+/artifacts/search/image_patch_match_v11.*

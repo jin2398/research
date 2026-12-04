@@ -1,0 +1,1116 @@
+{
+  "scope": "Final 400 catalog-photo queries and one fixed ranker, with input product family excluded",
+  "fixed_inputs": {
+    "mode": "current_denim_guard_final",
+    "inputs": {
+      "data\\search_eval\\image_category_tail_independent_20261130\\freeze.json": "389110d976fccfed54743f175b59c7f7ed1b6c9c90efd309539f56060c92388f",
+      "docs\\search_image_denim_guard_20261202.json": "f239b0a3e1740c0e041c24c79d1a6473d534f81848f084da90aa0420d0e9083f",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\denim_guard\\denim_guard.npz": "af3a8fe09f7fc530ea4851431cabb14b159cb158a55067d04b9596e83350a7bf",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\pool_photo_support\\group_photo_support.npz": "1300e8a3b71683456fc4139d6fece563371b8ff56d427244ebce6e8ea25b05c4",
+      "docs\\search_image_pool_photo_support_20261202.json": "23946acf279fa5438ea1e784c09f842187d9314e5c9158695e4cc6d6a0dc2264",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\replay_image_reference.py": "b141ca210a8ac1c21fe599118bb0356f91986501791eb31cf98fc73bb971871d",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_matched_color_recovery.py": "44bf78d465746757c399d1675ff6be169d4e0d5111446a0fec6a77ddc2b61e3b",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_fashionsiglip_direct_pair.py": "93f4cd9e22dc4673c4292865c189902ff9df9e2c89e6adb5326175610565a336",
+      "artifacts\\search\\clip_hnsw_full\\image_shortlist_ranking.json": "69c369540b8de5733420a7593c39a32f588df955dd2248e4bbe59e7e6e437cce",
+      "data\\search_eval\\image_group_utility_20261129\\aligned_tail_gain_20261202\\model.pt": "ad7c08f9b1e1b6df3ac854f3a887010c0798a78f835d2d600a80c6f6efb0e49d",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\pattern_tail\\pattern_calibration.npz": "a470a38533f1cd0d0cfdb5e59d1cbe572183cc7a8734c8b786d7893bd118e1af"
+    },
+    "fashion_encoder": {
+      "vision_model_int8.onnx": "dae6e934667af50590c3d0ca69c7b14edc71f4df1b4f670e5ba6bc623495b691",
+      "text_model_int8.onnx": "f5a7995e029c6ee9346fa46857661c4a171d28b164fa7703b85a527d73adf170",
+      "preprocessor_config.json": "6c3b28abcf2e5e59bef07831f580e125100c15aabe23ed06f5565fe620e51dd8",
+      "tokenizer.json": "5bc9b16db0e7adf5c9a2bd57f8f9c8e6ebdaabe75679cc956d007f78036d5b4a"
+    },
+    "baseline_dependencies": {
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\audit_image_recent_rank_errors.py": "13fc3542ec72266366f780bef420123fe67b831134cbd537fbca749177febc24",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_category_pairs.py": "1d0e402ec9e3b99200575e3b1050bd1561ae7ace6210839ae440c30d7e4e9063",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_denim_guard.py": "bf1d14afa4680b7e32a65d213ae78f0af1b347547be322fcf5dc32997486ee17",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_fashionsiglip_direct_pair.py": "93f4cd9e22dc4673c4292865c189902ff9df9e2c89e6adb5326175610565a336",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_fashionsiglip_rank.py": "49873186127b4b71a048e2f572b7d05db02cac9e357db77c9a5f96410538c3e9",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_import_admission.py": "15b9ed74c18ed96bb32dfaa7932576998ff6e8b401eab1b8a41e2db2488852e6",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_anchored_pool.py": "5ab2758ae34bdee82ed918c22d6ca5e8c00cf7ade52b335dbdca92cbbc83b172",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_local_pattern_match.py": "a7ad299ee505f58edf9d8bd11d411434fc481047d3fe1cc7c3311a8984b6a31e",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_missing_color_group.py": "b64c69220684d392da4bda3d73494f8c41c352693c635999746974aad9cdea1c",
+      "C:\\Users\\skez6\\OneDrive\\\ubc14\ud0d5 \ud654\uba74\\multi_session\\scripts\\experiment_image_pool_photo_support.py": "283c966ec37ebbada79606c564591b386e80ab98416c8b322a6acdbfb6f0331a",
+      "docs\\search_image_pool_photo_support_20261202.json": "23946acf279fa5438ea1e784c09f842187d9314e5c9158695e4cc6d6a0dc2264",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\pool_photo_support\\group_photo_support.npz": "1300e8a3b71683456fc4139d6fece563371b8ff56d427244ebce6e8ea25b05c4",
+      "docs\\search_image_anchored_pool_20261202.json": "8b8caeaac6c0b8b63ff726bf463c3596d25fda4de3cfe1b5c37b17ca1a196d69",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\anchored_pool\\pool_model.npz": "0d0e0489f8c520f8606b1183a4a388d0050c126ffe743e74aed16e11bc7bc748",
+      "docs\\search_image_category_gate_20261202.json": "9e34818b1f2f2af417fc422939018eb8f05ab65bbde107d64cffc4384c4eb27c",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\fashion_category_gate\\classifier.npz": "d75df4791cb561948679835b43e37c0e7246f29364ea37386255b2499ff4ee1d",
+      "docs\\search_image_fashionsiglip_exemplars_20261202.json": "58c53c8e36da31b6f48c31f33b395808680c482a0c5dd156a245e96268e68786",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\fashion_siglip\\fashion_siglip_exemplars.npz": "e11125c93097e7c0e317aae2985d0a8a6a3a0cd9e3956d54dd5e0eddfc56bb2e",
+      "docs\\search_image_local_pattern_match_20261202.json": "085ffee40a70d64bc1c449bed45e186144407e16d58b38d2c40266931bfbe136",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\local_pattern_match\\model.npz": "6a9cd5797fbe5e51fc8d8b84e41cc89d5dc5d7572b962fa9e398e417c12a0508",
+      "docs\\search_image_denim_guard_20261202.json": "f239b0a3e1740c0e041c24c79d1a6473d534f81848f084da90aa0420d0e9083f",
+      "data\\search_eval\\image_group_utility_20261129\\frozen_reference_20261202\\denim_guard\\denim_guard.npz": "af3a8fe09f7fc530ea4851431cabb14b159cb158a55067d04b9596e83350a7bf"
+    }
+  },
+  "development_reference": {
+    "queries": 270,
+    "queries_without_relevant_catalog_items": 8,
+    "mrr": 0.5817475014697236,
+    "ndcg_at_10": 0.4993995685438986,
+    "recall_at_10": 0.13416448088170646,
+    "hit_at_10": 0.7444444444444445
+  },
+  "baseline_name": "v9",
+  "baseline": {
+    "queries": 400,
+    "queries_without_relevant_catalog_items": 22,
+    "mrr": 0.54177876984127,
+    "ndcg_at_10": 0.4194576039110792,
+    "recall_at_10": 0.0818477701167862,
+    "hit_at_10": 0.7025
+  },
+  "candidate_name": "denim_guard",
+  "candidate": {
+    "queries": 400,
+    "queries_without_relevant_catalog_items": 22,
+    "mrr": 0.5638373015873015,
+    "ndcg_at_10": 0.4831243192657038,
+    "recall_at_10": 0.12512424959004828,
+    "hit_at_10": 0.7275
+  },
+  "relative_ndcg_improvement_percent": 15.178343356035873,
+  "paired_95_percent_intervals": {
+    "mrr": [
+      -0.0024986855158730123,
+      0.0466002232142857
+    ],
+    "ndcg_at_10": [
+      0.04236570229514398,
+      0.08499930659154895
+    ]
+  },
+  "hit_maintained_vs_v9": true,
+  "independent_targets_met": false,
+  "diagnostics": {
+    "outcomes": {
+      "in_pool_outside_top10": 67,
+      "top10_hit": 291,
+      "hit_with_additional_relevant_in_pool": 275,
+      "no_catalog_match": 22,
+      "not_in_frozen_pool": 20
+    },
+    "top_attribute_errors_on_in_pool_misses": {
+      "category_small": 27,
+      "color": 35,
+      "pattern": 28
+    },
+    "late_ranking_errors": {
+      "queries": 400,
+      "without_hit": 109,
+      "wrong_results_before_first_hit": 372,
+      "queries_with_late_inversions": 73,
+      "inversions": {
+        "category_small": 31,
+        "color": 53,
+        "pattern": 37,
+        "category_small+color": 5,
+        "color+pattern": 4,
+        "category_small+pattern": 1
+      },
+      "affected_queries_by_attribute": {
+        "category_small": 21,
+        "color": 41,
+        "pattern": 17,
+        "category_small+color": 3,
+        "color+pattern": 1,
+        "category_small+pattern": 1
+      }
+    },
+    "by_category": {
+      "Bag": {
+        "baseline": {
+          "queries": 7,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7285714285714285,
+          "ndcg_at_10": 0.6447868806531024,
+          "recall_at_10": 0.0332534422219592,
+          "hit_at_10": 0.8571428571428571
+        },
+        "candidate": {
+          "queries": 7,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7346938775510203,
+          "ndcg_at_10": 0.6681874920764044,
+          "recall_at_10": 0.17050834418274352,
+          "hit_at_10": 1.0
+        }
+      },
+      "Belt": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.7569021067152308,
+          "recall_at_10": 0.3888888888888889,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.8611375561264454,
+          "recall_at_10": 0.5,
+          "hit_at_10": 1.0
+        }
+      },
+      "Bikini top": {
+        "baseline": {
+          "queries": 5,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.2,
+          "ndcg_at_10": 0.09385574520455128,
+          "recall_at_10": 0.06666666666666667,
+          "hit_at_10": 0.2
+        },
+        "candidate": {
+          "queries": 5,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.26857142857142857,
+          "ndcg_at_10": 0.2936614024040618,
+          "recall_at_10": 0.35428571428571426,
+          "hit_at_10": 0.6
+        }
+      },
+      "Blazer": {
+        "baseline": {
+          "queries": 5,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.26666666666666666,
+          "ndcg_at_10": 0.222009176629808,
+          "recall_at_10": 0.016871363930187462,
+          "hit_at_10": 0.4
+        },
+        "candidate": {
+          "queries": 5,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.2,
+          "ndcg_at_10": 0.2,
+          "recall_at_10": 0.010989010989010988,
+          "hit_at_10": 0.2
+        }
+      },
+      "Blouse": {
+        "baseline": {
+          "queries": 27,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.2957818930041152,
+          "ndcg_at_10": 0.17812282993874742,
+          "recall_at_10": 0.039614124396268796,
+          "hit_at_10": 0.6296296296296297
+        },
+        "candidate": {
+          "queries": 27,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.41249265138154023,
+          "ndcg_at_10": 0.31787991523118075,
+          "recall_at_10": 0.09890170664026111,
+          "hit_at_10": 0.7037037037037037
+        }
+      },
+      "Boots": {
+        "baseline": {
+          "queries": 6,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.8055555555555555,
+          "ndcg_at_10": 0.7316969012660498,
+          "recall_at_10": 0.14395252315185122,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 6,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.8333333333333334,
+          "ndcg_at_10": 0.7077170647901218,
+          "recall_at_10": 0.15074921345917988,
+          "hit_at_10": 1.0
+        }
+      },
+      "Bra": {
+        "baseline": {
+          "queries": 13,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5769230769230769,
+          "ndcg_at_10": 0.5045974285558497,
+          "recall_at_10": 0.02530069454848216,
+          "hit_at_10": 0.6153846153846154
+        },
+        "candidate": {
+          "queries": 13,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5769230769230769,
+          "ndcg_at_10": 0.501522452321568,
+          "recall_at_10": 0.029023346501222607,
+          "hit_at_10": 0.6153846153846154
+        }
+      },
+      "Bracelet": {
+        "baseline": {
+          "queries": 6,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.32936507936507936,
+          "ndcg_at_10": 0.19963616501305972,
+          "recall_at_10": 0.15678210678210677,
+          "hit_at_10": 0.6666666666666666
+        },
+        "candidate": {
+          "queries": 6,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.2738095238095238,
+          "ndcg_at_10": 0.16406433191127248,
+          "recall_at_10": 0.10934343434343434,
+          "hit_at_10": 0.5
+        }
+      },
+      "Cardigan": {
+        "baseline": {
+          "queries": 9,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.6388888888888888,
+          "ndcg_at_10": 0.5124414459849737,
+          "recall_at_10": 0.0640770027935478,
+          "hit_at_10": 0.7777777777777778
+        },
+        "candidate": {
+          "queries": 9,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5666666666666667,
+          "ndcg_at_10": 0.49008632198698204,
+          "recall_at_10": 0.05254235378931243,
+          "hit_at_10": 0.7777777777777778
+        }
+      },
+      "Coat": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.4166666666666667,
+          "ndcg_at_10": 0.35438419223451983,
+          "recall_at_10": 0.14642857142857144,
+          "hit_at_10": 0.75
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.4027777777777778,
+          "ndcg_at_10": 0.3140946371574954,
+          "recall_at_10": 0.13214285714285715,
+          "hit_at_10": 0.75
+        }
+      },
+      "Dress": {
+        "baseline": {
+          "queries": 66,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7189995189995191,
+          "ndcg_at_10": 0.5711861803444205,
+          "recall_at_10": 0.05525717502813459,
+          "hit_at_10": 0.8636363636363636
+        },
+        "candidate": {
+          "queries": 66,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7626683501683501,
+          "ndcg_at_10": 0.6517365104131105,
+          "recall_at_10": 0.09020269512375353,
+          "hit_at_10": 0.8787878787878788
+        }
+      },
+      "Dungarees": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.3932783996463063,
+          "recall_at_10": 0.25,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.9363792118010481,
+          "recall_at_10": 0.75,
+          "hit_at_10": 1.0
+        }
+      },
+      "Earring": {
+        "baseline": {
+          "queries": 8,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7916666666666667,
+          "ndcg_at_10": 0.7393571102947973,
+          "recall_at_10": 0.02633572567783094,
+          "hit_at_10": 0.875
+        },
+        "candidate": {
+          "queries": 8,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6875,
+          "ndcg_at_10": 0.6845458188375735,
+          "recall_at_10": 0.025458532695374802,
+          "hit_at_10": 0.75
+        }
+      },
+      "Flat shoe": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Flip flop": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.31546487678572877,
+          "recall_at_10": 0.5,
+          "hit_at_10": 0.5
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.31546487678572877,
+          "recall_at_10": 0.5,
+          "hit_at_10": 0.5
+        }
+      },
+      "Gloves": {
+        "baseline": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6666666666666666,
+          "ndcg_at_10": 0.6666666666666666,
+          "recall_at_10": 0.10582010582010581,
+          "hit_at_10": 0.6666666666666666
+        },
+        "candidate": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6666666666666666,
+          "ndcg_at_10": 0.6666666666666666,
+          "recall_at_10": 0.10582010582010581,
+          "hit_at_10": 0.6666666666666666
+        }
+      },
+      "Hair clip": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.3333333333333333,
+          "ndcg_at_10": 0.11004588314904008,
+          "recall_at_10": 0.05263157894736842,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.31488013066763093,
+          "recall_at_10": 0.10526315789473684,
+          "hit_at_10": 1.0
+        }
+      },
+      "Hair string": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.1,
+          "ndcg_at_10": 0.06362078819895171,
+          "recall_at_10": 0.1,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Hair/alice band": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.300786032728319,
+          "recall_at_10": 0.03289473684210526,
+          "hit_at_10": 0.5
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.46818960590052405,
+          "recall_at_10": 0.05921052631578947,
+          "hit_at_10": 0.5
+        }
+      },
+      "Hat/beanie": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.22625407648672535,
+          "recall_at_10": 0.3333333333333333,
+          "hit_at_10": 0.5
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.3,
+          "ndcg_at_10": 0.4550339536309194,
+          "recall_at_10": 0.75,
+          "hit_at_10": 1.0
+        }
+      },
+      "Hat/brim": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.30263012202635287,
+          "recall_at_10": 0.5,
+          "hit_at_10": 0.5
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.3065735963827292,
+          "recall_at_10": 0.25,
+          "hit_at_10": 0.5
+        }
+      },
+      "Heeled sandals": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Hoodie": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.2916666666666667,
+          "ndcg_at_10": 0.22244004110757967,
+          "recall_at_10": 0.3125,
+          "hit_at_10": 0.5
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.55625,
+          "ndcg_at_10": 0.4801679000350676,
+          "recall_at_10": 0.5916666666666667,
+          "hit_at_10": 1.0
+        }
+      },
+      "Jacket": {
+        "baseline": {
+          "queries": 19,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.5526315789473685,
+          "ndcg_at_10": 0.44662902542968147,
+          "recall_at_10": 0.039233591164122415,
+          "hit_at_10": 0.5789473684210527
+        },
+        "candidate": {
+          "queries": 19,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.5482456140350876,
+          "ndcg_at_10": 0.4970570031007597,
+          "recall_at_10": 0.0714848730077033,
+          "hit_at_10": 0.631578947368421
+        }
+      },
+      "Jumpsuit/Playsuit": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.125,
+          "ndcg_at_10": 0.09331723844921361,
+          "recall_at_10": 0.010638297872340425,
+          "hit_at_10": 0.25
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.23409480295026203,
+          "recall_at_10": 0.023936170212765957,
+          "hit_at_10": 0.25
+        }
+      },
+      "Leggings/Tights": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5833333333333334,
+          "ndcg_at_10": 0.43395451489564635,
+          "recall_at_10": 0.18736049107142858,
+          "hit_at_10": 0.75
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.525,
+          "ndcg_at_10": 0.47832154287647,
+          "recall_at_10": 0.259765625,
+          "hit_at_10": 0.75
+        }
+      },
+      "Necklace": {
+        "baseline": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.3333333333333333,
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_10": 0.011990407673860911,
+          "hit_at_10": 0.3333333333333333
+        },
+        "candidate": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.3333333333333333,
+          "ndcg_at_10": 0.3333333333333333,
+          "recall_at_10": 0.011990407673860911,
+          "hit_at_10": 0.3333333333333333
+        }
+      },
+      "Other accessories": {
+        "baseline": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.16666666666666666,
+          "ndcg_at_10": 0.07074212199097153,
+          "recall_at_10": 0.06666666666666667,
+          "hit_at_10": 0.3333333333333333
+        },
+        "candidate": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.03333333333333333,
+          "ndcg_at_10": 0.021206929399650572,
+          "recall_at_10": 0.03333333333333333,
+          "hit_at_10": 0.3333333333333333
+        }
+      },
+      "Other shoe": {
+        "baseline": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.955649329954757,
+          "recall_at_10": 0.4492753623188406,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 1.0,
+          "recall_at_10": 0.46215780998389694,
+          "hit_at_10": 1.0
+        }
+      },
+      "Polo shirt": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Pumps": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.9305687780632227,
+          "recall_at_10": 0.1323529411764706,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 1.0,
+          "recall_at_10": 0.14705882352941177,
+          "hit_at_10": 1.0
+        }
+      },
+      "Pyjama set": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.3900125129099429,
+          "recall_at_10": 0.21428571428571427,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.5843075118117074,
+          "recall_at_10": 0.3571428571428571,
+          "hit_at_10": 1.0
+        }
+      },
+      "Ring": {
+        "baseline": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.16666666666666666,
+          "ndcg_at_10": 0.12442298459895147,
+          "recall_at_10": 0.022222222222222223,
+          "hit_at_10": 0.3333333333333333
+        },
+        "candidate": {
+          "queries": 3,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.15873015873015872,
+          "ndcg_at_10": 0.23675328816968974,
+          "recall_at_10": 0.3444444444444445,
+          "hit_at_10": 0.6666666666666666
+        }
+      },
+      "Sandals": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.6080795330677486,
+          "recall_at_10": 0.0693664795509222,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 1.0,
+          "ndcg_at_10": 0.8210933633344504,
+          "recall_at_10": 0.12496658647420476,
+          "hit_at_10": 1.0
+        }
+      },
+      "Scarf": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5625,
+          "ndcg_at_10": 0.302733110701189,
+          "recall_at_10": 0.17908653846153846,
+          "hit_at_10": 0.75
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5607142857142857,
+          "ndcg_at_10": 0.5156883700962744,
+          "recall_at_10": 0.5721153846153846,
+          "hit_at_10": 1.0
+        }
+      },
+      "Shirt": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7777777777777778,
+          "ndcg_at_10": 0.76875318735136,
+          "recall_at_10": 0.13418701944821346,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.775,
+          "ndcg_at_10": 0.7839129933581119,
+          "recall_at_10": 0.13671227197346597,
+          "hit_at_10": 1.0
+        }
+      },
+      "Shorts": {
+        "baseline": {
+          "queries": 11,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6666666666666666,
+          "ndcg_at_10": 0.5997585772042465,
+          "recall_at_10": 0.11706251909014843,
+          "hit_at_10": 0.7272727272727273
+        },
+        "candidate": {
+          "queries": 11,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6818181818181818,
+          "ndcg_at_10": 0.5811409367074982,
+          "recall_at_10": 0.16172319283839107,
+          "hit_at_10": 0.7272727272727273
+        }
+      },
+      "Skirt": {
+        "baseline": {
+          "queries": 20,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5375,
+          "ndcg_at_10": 0.40864807718942175,
+          "recall_at_10": 0.05714079049605365,
+          "hit_at_10": 0.6
+        },
+        "candidate": {
+          "queries": 20,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5618055555555556,
+          "ndcg_at_10": 0.47171999564664874,
+          "recall_at_10": 0.10483146239725186,
+          "hit_at_10": 0.65
+        }
+      },
+      "Slippers": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.16812753627111746,
+          "recall_at_10": 0.25,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Sneakers": {
+        "baseline": {
+          "queries": 6,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.2644533286459967,
+          "recall_at_10": 0.1932391548333577,
+          "hit_at_10": 0.8333333333333334
+        },
+        "candidate": {
+          "queries": 6,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.8333333333333334,
+          "ndcg_at_10": 0.6244276374525003,
+          "recall_at_10": 0.34193627092177814,
+          "hit_at_10": 1.0
+        }
+      },
+      "Socks": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.625,
+          "ndcg_at_10": 0.3907726621678442,
+          "recall_at_10": 0.0972704081632653,
+          "hit_at_10": 0.75
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.375,
+          "ndcg_at_10": 0.31718436388172383,
+          "recall_at_10": 0.0660204081632653,
+          "hit_at_10": 0.5
+        }
+      },
+      "Sunglasses": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.625,
+          "ndcg_at_10": 0.5029447988855652,
+          "recall_at_10": 0.10941418293936281,
+          "hit_at_10": 0.75
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5416666666666666,
+          "ndcg_at_10": 0.5036943701949309,
+          "recall_at_10": 0.11512846865364851,
+          "hit_at_10": 0.75
+        }
+      },
+      "Sweater": {
+        "baseline": {
+          "queries": 32,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.4032118055555555,
+          "ndcg_at_10": 0.3058757403603093,
+          "recall_at_10": 0.06676767312005166,
+          "hit_at_10": 0.65625
+        },
+        "candidate": {
+          "queries": 32,
+          "queries_without_relevant_catalog_items": 2,
+          "mrr": 0.4640625,
+          "ndcg_at_10": 0.39451480695403207,
+          "recall_at_10": 0.1181685200024109,
+          "hit_at_10": 0.6875
+        }
+      },
+      "Swimsuit": {
+        "baseline": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.125,
+          "ndcg_at_10": 0.034715610968388634,
+          "recall_at_10": 0.025,
+          "hit_at_10": 0.25
+        },
+        "candidate": {
+          "queries": 4,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.125,
+          "ndcg_at_10": 0.034715610968388634,
+          "recall_at_10": 0.025,
+          "hit_at_10": 0.25
+        }
+      },
+      "Swimwear bottom": {
+        "baseline": {
+          "queries": 5,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.9,
+          "ndcg_at_10": 0.6536246315989108,
+          "recall_at_10": 0.1982504905166776,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 5,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5866666666666667,
+          "ndcg_at_10": 0.4497816654045189,
+          "recall_at_10": 0.26821860693263566,
+          "hit_at_10": 1.0
+        }
+      },
+      "T-shirt": {
+        "baseline": {
+          "queries": 13,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.49038461538461536,
+          "ndcg_at_10": 0.3998326069552745,
+          "recall_at_10": 0.1390813629615572,
+          "hit_at_10": 0.6923076923076923
+        },
+        "candidate": {
+          "queries": 13,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5333333333333333,
+          "ndcg_at_10": 0.4867508440712788,
+          "recall_at_10": 0.14248883873816415,
+          "hit_at_10": 0.6923076923076923
+        }
+      },
+      "Top": {
+        "baseline": {
+          "queries": 16,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.3020833333333333,
+          "ndcg_at_10": 0.15320734167119177,
+          "recall_at_10": 0.04567073289596195,
+          "hit_at_10": 0.375
+        },
+        "candidate": {
+          "queries": 16,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.35416666666666663,
+          "ndcg_at_10": 0.23208070773950243,
+          "recall_at_10": 0.08724068014833673,
+          "hit_at_10": 0.5625
+        }
+      },
+      "Trousers": {
+        "baseline": {
+          "queries": 32,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.7232142857142857,
+          "ndcg_at_10": 0.5604651027628549,
+          "recall_at_10": 0.04139470886205752,
+          "hit_at_10": 0.875
+        },
+        "candidate": {
+          "queries": 32,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6794270833333333,
+          "ndcg_at_10": 0.6050323309691344,
+          "recall_at_10": 0.0483747144501954,
+          "hit_at_10": 0.84375
+        }
+      },
+      "Underdress": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.15958907712489637,
+          "recall_at_10": 0.125,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Underwear Tights": {
+        "baseline": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.4526058178152245,
+          "recall_at_10": 0.07894736842105263,
+          "hit_at_10": 0.5
+        },
+        "candidate": {
+          "queries": 2,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.5,
+          "ndcg_at_10": 0.5,
+          "recall_at_10": 0.08771929824561403,
+          "hit_at_10": 0.5
+        }
+      },
+      "Underwear body": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.25,
+          "ndcg_at_10": 0.16812753627111746,
+          "recall_at_10": 0.25,
+          "hit_at_10": 1.0
+        }
+      },
+      "Underwear bottom": {
+        "baseline": {
+          "queries": 7,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.4251700680272109,
+          "ndcg_at_10": 0.3418583623553325,
+          "recall_at_10": 0.13333835643962227,
+          "hit_at_10": 0.7142857142857143
+        },
+        "candidate": {
+          "queries": 7,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.6071428571428571,
+          "ndcg_at_10": 0.4973943579109664,
+          "recall_at_10": 0.23135422945549527,
+          "hit_at_10": 0.7142857142857143
+        }
+      },
+      "Vest top": {
+        "baseline": {
+          "queries": 9,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.6419753086419754,
+          "ndcg_at_10": 0.4259025270372058,
+          "recall_at_10": 0.0362312902789352,
+          "hit_at_10": 0.8888888888888888
+        },
+        "candidate": {
+          "queries": 9,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.6592592592592593,
+          "ndcg_at_10": 0.49900658109570784,
+          "recall_at_10": 0.04382980705601537,
+          "hit_at_10": 0.8888888888888888
+        }
+      },
+      "Wallet": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 1,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      },
+      "Wedge": {
+        "baseline": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.14285714285714285,
+          "ndcg_at_10": 0.15642624200758548,
+          "recall_at_10": 0.3333333333333333,
+          "hit_at_10": 1.0
+        },
+        "candidate": {
+          "queries": 1,
+          "queries_without_relevant_catalog_items": 0,
+          "mrr": 0.0,
+          "ndcg_at_10": 0.0,
+          "recall_at_10": 0.0,
+          "hit_at_10": 0.0
+        }
+      }
+    }
+  }
+}

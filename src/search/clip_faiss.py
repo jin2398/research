@@ -16,16 +16,20 @@ import json
 import os
 import shutil
 import time
+from collections import OrderedDict
 from contextlib import ExitStack
 from dataclasses import dataclass
+from hashlib import sha256
 from pathlib import Path
-from typing import Any, Iterable
+from threading import Lock
+from typing import Any, Callable, Iterable
 
 from PIL import Image
 
 from .catalog import CatalogItem, load_catalog
+from .uploads import SearchUploadPhoto
 
-ImageSource = str | Path | Image.Image
+ImageSource = str | Path | Image.Image | SearchUploadPhoto
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +51,7 @@ class SearchConfig:
     normalize_korean_text: bool = False
     image_backend: str = "torch"
     onnx_model_path: Path | None = None
+    query_cache_size: int = 128
 
     @classmethod
     def from_yaml(cls, path: Path) -> "SearchConfig":
@@ -74,14 +79,17 @@ class SearchConfig:
             normalize_korean_text=bool(values.get("normalize_korean_text", False)),
             image_backend=os.environ.get("SEARCH_IMAGE_BACKEND") or str(values.get("image_backend", "torch")),
             onnx_model_path=Path(os.environ.get("SEARCH_ONNX_PATH") or values.get("onnx_model_path", "artifacts/search/clip_vision_fp32.onnx")),
+            query_cache_size=int(os.environ.get("SEARCH_QUERY_CACHE_SIZE", values.get("query_cache_size", 128))),
         )
         if min(config.batch_size, config.checkpoint_every_batches,
                config.hnsw_m) < 1:
             raise ValueError("batch_size, checkpoint interval and hnsw_m must be positive")
         if not 0 <= config.hybrid_text_weight <= 1:
             raise ValueError("hybrid_text_weight must be between 0 and 1")
-        if config.image_backend not in {"torch", "onnx"}:
-            raise ValueError("image_backend must be torch or onnx")
+        if config.image_backend not in {"torch", "onnx", "openvino"}:
+            raise ValueError("image_backend must be torch, onnx or openvino")
+        if config.query_cache_size < 0:
+            raise ValueError("query_cache_size must be non-negative")
         return config
 
 
@@ -94,12 +102,37 @@ def _feature_tensor(result: Any) -> Any:
     raise TypeError(f"Unexpected CLIP feature output: {type(result)!r}")
 
 
+class QueryVectorCache:
+    def __init__(self, capacity: int) -> None:
+        self.capacity = capacity
+        self.vectors: OrderedDict[Any, Any] = OrderedDict()
+        self.lock = Lock()
+
+    def get(self, key: Any) -> Any:
+        with self.lock:
+            value = self.vectors.get(key)
+            if value is not None:
+                self.vectors.move_to_end(key)
+                return value.copy()
+        return None
+
+    def store(self, key: Any, value: Any) -> None:
+        with self.lock:
+            self.vectors[key] = value.copy()
+            self.vectors.move_to_end(key)
+            if len(self.vectors) > self.capacity:
+                self.vectors.popitem(last=False)
+
+
 class ClipEncoder:
+    overlap_image_auxiliary = False
+
     def __init__(self, model_name: str, device: str = "cpu",
                  cache_dir: Path | None = None,
                  local_files_only: bool = True,
                  normalize_korean_text: bool = False,
-                 image_backend: str = "torch", onnx_model_path: Path | None = None) -> None:
+                 image_backend: str = "torch", onnx_model_path: Path | None = None,
+                 query_cache_size: int = 0) -> None:
         if cache_dir is not None:
             if not cache_dir.is_dir():
                 cache_dir.mkdir(parents=True, exist_ok=True)
@@ -132,17 +165,29 @@ class ClipEncoder:
         self.normalize_korean_text = normalize_korean_text
         self.image_session = None
         self.active_image_backend = "torch"
+        self.configure_query_cache(query_cache_size)
         if image_backend == "onnx":
             if onnx_model_path is None:
                 raise ValueError("ONNX image backend needs an onnx_model_path")
             self.enable_onnx(onnx_model_path)
+        elif image_backend == "openvino":
+            if onnx_model_path is None:
+                raise ValueError("OpenVINO image backend needs an onnx_model_path")
+            self._verify_vision_model(onnx_model_path)
+            from .openvino_vision import OpenVinoVisionSession
 
-    def enable_onnx(self, model_path: Path) -> None:
-        """Optional CPU FP32 vision backend; a missing model never silently falls back."""
+            self.image_session = OpenVinoVisionSession(onnx_model_path)
+            self.active_image_backend = "openvino"
+
+    def configure_query_cache(self, capacity: int) -> None:
+        if capacity < 0:
+            raise ValueError("Query cache capacity must be non-negative")
+        self._image_cache = QueryVectorCache(capacity) if capacity else None
+        self._text_cache = QueryVectorCache(capacity) if capacity else None
+
+    def _verify_vision_model(self, model_path: Path) -> None:
         if not model_path.is_file():
             raise FileNotFoundError(f"ONNX vision model missing: {model_path}")
-        if self.device.type != "cpu":
-            raise ValueError("This ONNX vision backend is CPU-only")
         from hashlib import file_digest
         manifest = json.loads(model_path.with_suffix(".manifest.json").read_text(encoding="utf-8"))
         with model_path.open("rb") as handle:
@@ -159,6 +204,12 @@ class ClipEncoder:
                 weights_digest = file_digest(handle, "sha256").hexdigest()
             if weights_digest != manifest.get("weights_sha256"):
                 raise ValueError("ONNX external weights failed provenance verification")
+
+    def enable_onnx(self, model_path: Path) -> None:
+        """Optional CPU FP32 vision backend; a missing model never silently falls back."""
+        self._verify_vision_model(model_path)
+        if self.device.type != "cpu":
+            raise ValueError("This ONNX vision backend is CPU-only")
         import onnxruntime as ort
 
         # Tune the optional vision executor independently of the Torch text
@@ -178,6 +229,9 @@ class ClipEncoder:
             raise ValueError("Unexpected ONNX image model inputs/outputs")
         self.image_session = session
         self.active_image_backend = "onnx"
+        cache = getattr(self, "_image_cache", None)
+        if cache is not None:
+            self._image_cache = QueryVectorCache(cache.capacity)
 
     def _as_vectors(self, result: Any) -> Any:
         tensor = _feature_tensor(result)
@@ -194,21 +248,44 @@ class ClipEncoder:
         if should_normalize:
             from .query_text import normalize_query_text
             texts = [normalize_query_text(text) for text in texts]
+        cache = getattr(self, "_text_cache", None) if len(texts) == 1 else None
+        if cache is not None:
+            cached = cache.get(texts[0])
+            if cached is not None:
+                return cached
         values = self.processor(text=texts, padding=True, truncation=True,
                                 return_tensors="pt")
         values = {key: value.to(self.device) for key, value in values.items()}
         with self.torch.inference_mode():
             result = self.model.get_text_features(**values)
-        return self._as_vectors(result)
+        vectors = self._as_vectors(result)
+        if cache is not None:
+            cache.store(texts[0], vectors)
+        return vectors
 
-    def encode_images(self, paths: list[ImageSource]) -> Any:
+    def encode_image_with(self, path: ImageSource, auxiliary: Callable[[], Any]) -> tuple[Any, Any]:
+        result = None
+
+        def run_auxiliary():
+            nonlocal result
+            result = auxiliary()
+
+        vectors = self.encode_images([path], during_inference=run_auxiliary)
+        return vectors, result
+
+    def encode_images(self, paths: list[ImageSource], *, during_inference: Callable[[], None] | None = None) -> Any:
         if not paths:
             raise ValueError("paths must not be empty")
         from PIL import Image
 
+        upload = paths[0] if len(paths) == 1 and isinstance(paths[0], SearchUploadPhoto) else None
+        if upload is not None and upload.vector is not None:
+            if during_inference is not None:
+                during_inference()
+            return upload.vector
         with ExitStack() as stack:
             images = []
-            for source in paths:
+            for source in ([upload.pixels] if upload is not None else paths):
                 image = source if isinstance(source, Image.Image) else stack.enter_context(Image.open(source))
                 if image.mode != "RGB":
                     image = image.convert("RGB")
@@ -221,16 +298,39 @@ class ClipEncoder:
                 pixel_values = self.torch.from_numpy(image_pixels(images))
             else:
                 pixel_values = self.processor(images=images, return_tensors="pt")["pixel_values"]
-            if self.image_session is not None:
-                vectors = self.image_session.run(["image_features"],
-                    {"pixel_values": pixel_values.numpy()})[0].astype("float32", copy=False)
-                norms = self.np.linalg.norm(vectors, axis=1, keepdims=True)
-                if self.np.any(norms == 0):
-                    raise ValueError("ONNX returned a zero-length image embedding")
-                return self.np.ascontiguousarray(vectors / norms)
+        cache = getattr(self, "_image_cache", None) if len(paths) == 1 else None
+        session = self.image_session
+        image_array = pixel_values.numpy() if session is not None or cache is not None else None
+        if cache is not None:
+            pixels = self.np.ascontiguousarray(image_array)
+            key = (id(session), pixels.shape, pixels.dtype.str, sha256(pixels).digest())
+            cached = cache.get(key)
+            if cached is not None:
+                if during_inference is not None:
+                    during_inference()
+                if upload is not None:
+                    upload.vector = cached
+                return cached
+        overlap = getattr(session, "run_with_auxiliary", None) if during_inference is not None else None
+        if during_inference is not None and overlap is None:
+            during_inference()
+        if session is not None:
+            raw = (overlap(image_array, during_inference) if overlap is not None else
+                   session.run(["image_features"], {"pixel_values": image_array})[0])
+            raw = raw.astype("float32", copy=False)
+            norms = self.np.linalg.norm(raw, axis=1, keepdims=True)
+            if self.np.any(norms == 0):
+                raise ValueError("ONNX returned a zero-length image embedding")
+            vectors = self.np.ascontiguousarray(raw / norms)
+        else:
             with self.torch.inference_mode():
                 result = self.model.get_image_features(pixel_values=pixel_values.to(self.device))
-        return self._as_vectors(result)
+            vectors = self._as_vectors(result)
+        if cache is not None:
+            cache.store(key, vectors)
+        if upload is not None:
+            upload.vector = vectors
+        return vectors
 
 
 def _batches(items: list[CatalogItem], size: int) -> Iterable[list[CatalogItem]]:
@@ -376,7 +476,8 @@ class ClipFaissSearch:
                                    config.model_cache_dir,
                                    config.model_local_files_only,
                                    normalize_korean_text=config.normalize_korean_text,
-                                   image_backend=config.image_backend, onnx_model_path=config.onnx_model_path)
+                                   image_backend=config.image_backend, onnx_model_path=config.onnx_model_path,
+                                   query_cache_size=config.query_cache_size)
         if self.index.d != self.encoder.dimension:
             raise ValueError("Index and model embedding dimensions differ")
         self.image_color_ranking = None
@@ -400,20 +501,31 @@ class ClipFaissSearch:
         if not 1 <= top_k <= 1000:
             raise ValueError("top_k must be in [1, 1000]")
 
-        text_vector = (self.encoder.encode_texts([text_query])
-                       if text_query else None)
+        overlap = getattr(self.encoder, "overlap_image_auxiliary", False) and query_image_path is not None
+        text_vector = self.encoder.encode_texts([text_query]) if text_query and not overlap else None
         color_ranker = getattr(self, "image_color_ranking", None) if not text_query else None
         if color_ranker is not None and query_image_path is not None:
             from .image_color_prior import describe_color
 
             with ExitStack() as stack:
-                photo = (query_image_path if isinstance(query_image_path, Image.Image)
-                         else stack.enter_context(Image.open(query_image_path)))
-                if photo.mode != "RGB":
-                    photo = stack.enter_context(photo.convert("RGB"))
                 describe = getattr(color_ranker, "describe_image", describe_color)
-                descriptor = describe(photo)
-                image_vector = self.encoder.encode_images([photo])
+                if isinstance(query_image_path, SearchUploadPhoto):
+                    photo = query_image_path
+                    describe_photo = lambda: photo.describe(describe)
+                else:
+                    photo = (query_image_path if isinstance(query_image_path, Image.Image)
+                             else stack.enter_context(Image.open(query_image_path)))
+                    if photo.mode != "RGB":
+                        photo = stack.enter_context(photo.convert("RGB"))
+                    describe_photo = lambda: describe(photo)
+                if overlap:
+                    image_vector, descriptor = self.encoder.encode_image_with(photo, describe_photo)
+                else:
+                    descriptor = describe_photo()
+                    image_vector = self.encoder.encode_images([photo])
+        elif text_query and overlap:
+            image_vector, text_vector = self.encoder.encode_image_with(
+                query_image_path, lambda: self.encoder.encode_texts([text_query]))
         else:
             image_vector = (self.encoder.encode_images([query_image_path])
                             if query_image_path else None)

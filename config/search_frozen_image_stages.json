@@ -1,0 +1,482 @@
+{
+  "schema_version": 1,
+  "fashion_classifier_sha256": "ece69ef0b5b1d761143e9bce2e96993e225d7437fb62be92a6001eb3b40b1893",
+  "fashion_counts": [
+    [
+      0,
+      0,
+      20,
+      4,
+      0,
+      6,
+      24,
+      32,
+      125,
+      8,
+      2,
+      21,
+      39,
+      0,
+      13,
+      0,
+      0,
+      0,
+      7,
+      15,
+      0,
+      15,
+      0,
+      3,
+      0,
+      0,
+      203,
+      4,
+      58,
+      0,
+      0,
+      0,
+      7,
+      2,
+      0,
+      1,
+      0,
+      2,
+      5,
+      4,
+      2,
+      10,
+      1,
+      17,
+      5,
+      0,
+      4,
+      2,
+      13,
+      62,
+      16,
+      1,
+      29,
+      2,
+      0,
+      0,
+      25,
+      0,
+      0,
+      38,
+      15,
+      2,
+      5,
+      6,
+      3,
+      5,
+      0,
+      5,
+      6,
+      3,
+      10,
+      4,
+      21,
+      0,
+      51,
+      59,
+      0,
+      0,
+      80,
+      1,
+      21,
+      17,
+      0,
+      0,
+      4,
+      141,
+      6,
+      9,
+      1,
+      76,
+      0,
+      2,
+      107,
+      0,
+      194,
+      2,
+      0,
+      8,
+      7,
+      40,
+      0,
+      1,
+      6,
+      56,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      47,
+      504,
+      44,
+      1,
+      22,
+      139,
+      47,
+      56,
+      26,
+      21,
+      6,
+      50,
+      20,
+      13,
+      50,
+      15,
+      43,
+      38,
+      8,
+      86,
+      38,
+      7,
+      27,
+      31,
+      56,
+      16,
+      7,
+      7,
+      4,
+      59,
+      19,
+      3,
+      1,
+      1,
+      6,
+      12,
+      0,
+      2,
+      0,
+      0,
+      30,
+      4,
+      56,
+      24,
+      0,
+      5,
+      0,
+      130,
+      12,
+      29
+    ],
+    [
+      266,
+      17,
+      0,
+      2,
+      48,
+      26,
+      19,
+      61,
+      10,
+      36,
+      12,
+      27,
+      0,
+      23,
+      44,
+      104,
+      1,
+      8,
+      3,
+      1,
+      4,
+      31,
+      32,
+      1,
+      0,
+      989,
+      41,
+      0,
+      16,
+      0
+    ]
+  ],
+  "fashion_rank": {
+    "weight": 1.0,
+    "limit": 10,
+    "margin": 0.01,
+    "cap": 10,
+    "photo_weight": 1.0,
+    "label_weight": 0.5
+  },
+  "crop_rank": {
+    "visual_mix": 0.2,
+    "attribute_mix": 0.0
+  },
+  "color_arm": "calibrated:True:v9:0.65:0.28:0.25",
+  "catalog_rank": {
+    "evidence": "joint_0.25",
+    "options": {
+      "prefix": 0,
+      "max_first_delay": null,
+      "visual": 0.25,
+      "inertia": 0.07,
+      "normalization": 0.35,
+      "reciprocal": 0.35
+    }
+  },
+  "lora_rank": [
+    {
+      "policy": {
+        "influence": 0.5,
+        "rescue": 1,
+        "delay": null,
+        "benefit": 0.18
+      }
+    },
+    {
+      "policy": {
+        "influence": 0.5,
+        "rescue": 1,
+        "delay": null,
+        "benefit": 0.18
+      }
+    },
+    {
+      "policy": {
+        "budget": 1,
+        "prefix": 3,
+        "allow_drop": false,
+        "max_delay": null
+      }
+    }
+  ],
+  "text_alignment": {
+    "policy": {
+      "evidence": "difference",
+      "influence": 0.3,
+      "rescue": 0,
+      "delay": null,
+      "benefit": 0.18
+    }
+  },
+  "text_pool": {
+    "signal": "color_pattern",
+    "influence": 0.15,
+    "rescue": 0,
+    "delay": null,
+    "benefit": 0.32
+  },
+  "caption_rank": [
+    {
+      "signal": "residual",
+      "influence": 0.28,
+      "rescue": 0,
+      "delay": null,
+      "benefit": 0.32
+    },
+    {
+      "signal": "caption_only",
+      "influence": 0.28,
+      "rescue": 0,
+      "delay": null,
+      "benefit": 0.32
+    },
+    {
+      "signal": "combined",
+      "influence": 0.12,
+      "rescue": 0,
+      "delay": null,
+      "benefit": 0.32
+    }
+  ],
+  "assets": {
+    "catalog": {
+      "model_sha256": "8ace5bdc4687575a138cee6b21ee92811c56a7dbcd6dfe86919a1af64c933042"
+    },
+    "caption": {
+      "weights_sha256": "7b1ddf9cb734578c12287bacbf4af9e80c5d79b767a77a3d50305daadfb72cbf"
+    },
+    "alignment": {
+      "model_sha256": "12ca80a255790832eda7ba3b4204a0360e2f1c93bd0531aba26e2133af85ad0f"
+    },
+    "incumbent": {
+      "policy": {
+        "confidence": 0.2,
+        "agreement": 3,
+        "max_delay": 3,
+        "tail_budget": 0.01
+      }
+    },
+    "aligned": {
+      "model_sha256": "ad7c08f9b1e1b6df3ac854f3a887010c0798a78f835d2d600a80c6f6efb0e49d"
+    },
+    "dual_report_sha256": "17c24787ec07afc2d63eabf106cc593bda51d3d2c397b05773101f3e6ddc9cf3",
+    "dual_source_sha256": "ec38554bec180a37029e58d707bb7fa7d33490343d3ad634b5fabe6ebd5671c7",
+    "semantic_text_bank_sha256": "634d7fb0f55107c125b445bb5d500aec5ae47491409086d62495ad9eceaf045e",
+    "pattern_settings": [
+      {
+        "seed": "mrr",
+        "evidence": "fashion",
+        "options": {
+          "prefix": 5,
+          "limit": 1,
+          "benefit": 0.3,
+          "margin": 0.008
+        }
+      },
+      {
+        "coverage_policy": {
+          "base": "fashion_crop",
+          "evidence": "fashion_color",
+          "options": {
+            "prefix": 0,
+            "reciprocal": 1.2,
+            "coverage": 0.095,
+            "visual": 0.15,
+            "inertia": 0.03,
+            "normalization": 0.5
+          }
+        },
+        "evidence": "fashion_color",
+        "options": {
+          "prefix": 0,
+          "reciprocal": 0.4,
+          "visual": 0.25,
+          "inertia": 0.07,
+          "normalization": 0.25,
+          "retain": false,
+          "coverage_mix": 0.6,
+          "coverage_bonus": 0.2
+        }
+      },
+      {
+        "base": "fashion_crop",
+        "evidence": "fashion_color",
+        "options": {
+          "prefix": 0,
+          "reciprocal": 0.18,
+          "coverage": 0.015,
+          "visual": 0.15,
+          "inertia": 0.03,
+          "normalization": 1.0
+        }
+      }
+    ],
+    "lora": {
+      "adapter_sha256": "67091a5540c971c11e01149d792bc43b63ec6894c0db8b7c65b422413952fe51",
+      "frozen_prefix_backend": "openvino"
+    },
+    "expanded": {
+      "adapter_sha256": "42b2dd6a869d2cab32f10eb9fc73c01386a5cdae1e719fb808ceed1441180c77"
+    },
+    "mined": {
+      "adapter_sha256": "cccfebc495f27b30a4e8c01db154f898209d7d7e4dd0a9832dfd635b12e8b876"
+    },
+    "consensus": {
+      "policy": {
+        "prefix": 2,
+        "limit": 2,
+        "alpha": 0.4,
+        "gap": 0.002,
+        "maximum_delay": 0,
+        "gamma": 0.75
+      }
+    },
+    "siglip": {
+      "policy": {
+        "penalty": 0.25,
+        "threshold": 0.008,
+        "gain_on_catalog_monitor": 0.0017454250460360412,
+        "monitor_changes": 28,
+        "missing_group_weight": 3.0
+      },
+      "model_sha256": "e11125c93097e7c0e317aae2985d0a8a6a3a0cd9e3956d54dd5e0eddfc56bb2e"
+    },
+    "category": {
+      "selected": {
+        "method": "rescore",
+        "strength": 0.025,
+        "margin": 0.003,
+        "gain_on_catalog_monitor": 0.0002139297842512579
+      },
+      "model_sha256": "d75df4791cb561948679835b43e37c0e7246f29364ea37386255b2499ff4ee1d"
+    },
+    "pool": {
+      "policy": {
+        "model": "frozen",
+        "external_cost": 0.025,
+        "monitor_delta": 0.0015721722891422006,
+        "first_hit_losses": 0,
+        "external_products": 5,
+        "with_imports": 3,
+        "fold_deltas": {
+          "monitor": 0.0,
+          "extra_monitor": 0.002554779969856076
+        }
+      },
+      "model_sha256": "0d0e0489f8c520f8606b1183a4a388d0050c126ffe743e74aed16e11bc7bc748"
+    },
+    "support": {
+      "policy": {
+        "kind": "calibrated",
+        "strength": 0.6,
+        "photo_margin": 0.04,
+        "gain_margin": 0.002,
+        "monitor_delta": 0.0005308457765241793,
+        "monitor_folds": {
+          "monitor": 0.0013801990189628661,
+          "extra_monitor": 0.0
+        },
+        "first_hit_losses": 0,
+        "changed": 5
+      },
+      "model_sha256": "1300e8a3b71683456fc4139d6fece563371b8ff56d427244ebce6e8ea25b05c4",
+      "fashion_encoder_sha256": {
+        "vision_model_int8.onnx": "dae6e934667af50590c3d0ca69c7b14edc71f4df1b4f670e5ba6bc623495b691",
+        "text_model_int8.onnx": "f5a7995e029c6ee9346fa46857661c4a171d28b164fa7703b85a527d73adf170",
+        "preprocessor_config.json": "6c3b28abcf2e5e59bef07831f580e125100c15aabe23ed06f5565fe620e51dd8",
+        "tokenizer.json": "5bc9b16db0e7adf5c9a2bd57f8f9c8e6ebdaabe75679cc956d007f78036d5b4a"
+      }
+    },
+    "texture": {
+      "policy": {
+        "method": "risk",
+        "score_margin": 0.002,
+        "photo_margin": 0.01,
+        "monitor_delta": 0.0011286757246055394,
+        "by_segment": {
+          "monitor": 0.0,
+          "extra_monitor": 0.0018340980524840015
+        },
+        "changed": 3,
+        "first_hit_losses": 0
+      },
+      "model_sha256": "6a9cd5797fbe5e51fc8d8b84e41cc89d5dc5d7572b962fa9e398e417c12a0508"
+    },
+    "denim": {
+      "policy": {
+        "classifier": "semantic",
+        "min_confidence": 0.6
+      },
+      "model_sha256": "af3a8fe09f7fc530ea4851431cabb14b159cb158a55067d04b9596e83350a7bf"
+    },
+    "pattern": {
+      "selected_on_catalog_monitor": {
+        "method": "ridge",
+        "strength": 0.5,
+        "margin": 0.003,
+        "ridge": 1.0,
+        "ndcg_delta": 0.0008482771759860229,
+        "counts": {
+          "changed": 2,
+          "improved": 1,
+          "regressed": 0
+        },
+        "queries": 75
+      },
+      "model_sha256": "a470a38533f1cd0d0cfdb5e59d1cbe572183cc7a8734c8b786d7893bd118e1af"
+    }
+  }
+}
