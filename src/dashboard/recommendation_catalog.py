@@ -75,7 +75,7 @@ def enrich_recommendations(recommendations, root):
 
     root = Path(root).resolve()
     config = yaml.safe_load(
-        (root / "config/stage12.yaml").read_text(
+        (root / "config/retrieval_ranking.yaml").read_text(
             encoding="utf-8-sig"
         )
     )

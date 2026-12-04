@@ -13,7 +13,7 @@ def prepare_training_config(
     expected_logs_path: Path,
     config_path: Path | None = None,
 ) -> Path:
-    source = config_path or PROJECT_ROOT / "config" / "stage12.yaml"
+    source = config_path or PROJECT_ROOT / "config" / "retrieval_ranking.yaml"
     config = yaml.safe_load(Path(source).read_text(encoding="utf-8-sig"))
     if not isinstance(config, dict):
         raise ValueError("Training config must be a YAML mapping")
@@ -51,7 +51,7 @@ def prepare_training_config(
     model_dir = run_dir / "model"
     model_dir.mkdir()
     config["output"]["dir"] = str(model_dir)
-    evaluation["report_path"] = str(run_dir / "stage12_eval.json")
+    evaluation["report_path"] = str(run_dir / "retrieval_ranking_eval.json")
     evaluation["dashboard_metrics_path"] = str(
         run_dir / "recommendation_metrics.json"
     )
@@ -106,7 +106,7 @@ def prepare_training_config(
             encoding="utf-8",
         )
 
-    generated = run_dir / "stage12.yaml"
+    generated = run_dir / "retrieval_ranking.yaml"
     with generated.open("x", encoding="utf-8") as handle:
         yaml.safe_dump(config, handle, allow_unicode=True, sort_keys=False)
     return generated

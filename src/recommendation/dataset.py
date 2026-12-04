@@ -1,6 +1,6 @@
 """Shared data layer for Stage 1 (Two-Tower) and Stage 2 (DeepFM).
 
-- ``Stage12Config``  : typed view of ``config/stage12.yaml``
+- ``RetrievalRankingConfig``  : typed view of ``config/retrieval_ranking.yaml``
 - ``ItemTable``      : catalog items -> integer feature codes (Item Tower / DeepFM input)
 - ``EventLog``       : click events as numpy arrays + the time-based 8/1/1 split
 - ``UserStates``     : per-user snapshot (profile, recent clicks, category/brand/price
@@ -35,12 +35,12 @@ UNKNOWN = 0          # code 0 of every categorical field = unknown / missing
 
 # ---------------------------------------------------------------- config
 @dataclass(frozen=True)
-class Stage12Config:
+class RetrievalRankingConfig:
     raw: dict[str, Any]
     path: Path
 
     @classmethod
-    def from_yaml(cls, path: Path | str) -> "Stage12Config":
+    def from_yaml(cls, path: Path | str) -> "RetrievalRankingConfig":
         import yaml
 
         path = Path(path)
@@ -125,7 +125,7 @@ class ItemTable:
         return np.fromiter((self.index.get(str(p), -1) for p in product_ids), dtype=np.int64)
 
     @classmethod
-    def build(cls, config: Stage12Config) -> "ItemTable":
+    def build(cls, config: RetrievalRankingConfig) -> "ItemTable":
         cols, data = config.columns, config.data
         item_col = cols["item_id"]
         catalog = pd.read_csv(data["catalog_path"], dtype={item_col: str}, encoding="utf-8-sig")
@@ -215,7 +215,7 @@ class EventLog:
         return np.isin(self.split, splits)
 
     @classmethod
-    def load(cls, config: Stage12Config, items: ItemTable) -> "EventLog":
+    def load(cls, config: RetrievalRankingConfig, items: ItemTable) -> "EventLog":
         c = config.columns
         usecols = [c["user_id"], c["event_type"], c["product_id"], c["timestamp"],
                    c["persona"], c["preferred_category"]]
@@ -401,7 +401,16 @@ class UserStates:
     @classmethod
     def load(cls, path: Path) -> "UserStates":
         with Path(path).open("rb") as handle:
-            return pickle.load(handle)
+            return _CompatUnpickler(handle).load()
+
+
+# user_state.pkl files written before the module rename (stage12_data -> dataset)
+_LEGACY_MODULES = {"src.recommendation.stage12_data": __name__}
+
+
+class _CompatUnpickler(pickle.Unpickler):
+    def find_class(self, module: str, name: str) -> Any:
+        return super().find_class(_LEGACY_MODULES.get(module, module), name)
 
 
 def item_popularity(log: EventLog, mask: np.ndarray, n_items: int,
@@ -411,7 +420,7 @@ def item_popularity(log: EventLog, mask: np.ndarray, n_items: int,
     return np.bincount(log.item[mask], weights=w[log.etype[mask]], minlength=n_items)
 
 
-def load_or_build_items(config: Stage12Config) -> ItemTable:
+def load_or_build_items(config: RetrievalRankingConfig) -> ItemTable:
     path = config.output_dir / "encoders.json"
     if path.is_file():
         return ItemTable.load(path)

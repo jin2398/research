@@ -15,8 +15,8 @@ Training   : each first interaction of a user with an item in the train split is
              the mission protocol (random negatives 1:4), optionally plus in-batch
              negatives; sampled softmax with temperature.
 
-    python -m src.recommendation.two_tower train --config config/stage12.yaml
-    python -m src.recommendation.two_tower index --config config/stage12.yaml   # rebuild FAISS only
+    python -m src.recommendation.two_tower train --config config/retrieval_ranking.yaml
+    python -m src.recommendation.two_tower index --config config/retrieval_ranking.yaml   # rebuild FAISS only
 """
 
 from __future__ import annotations
@@ -28,15 +28,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-import faiss  # noqa: F401  (must be imported before torch, see stage12_data)
+import faiss  # noqa: F401  (must be imported before torch, see dataset)
 import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .stage12_data import (SPLIT_TRAIN, SPLIT_VALID, EventLog, ItemTable, Stage12Config,
-                           UserContext, UserStates, _groups, item_popularity,
-                           load_or_build_items, set_seed)
+from .dataset import (SPLIT_TRAIN, SPLIT_VALID, EventLog, ItemTable, RetrievalRankingConfig,
+                      UserContext, UserStates, _groups, item_popularity,
+                      load_or_build_items, set_seed)
 
 TT_MODEL_FILE = "two_tower.pt"
 ITEM_EMB_FILE = "item_embeddings.npy"
@@ -69,7 +69,8 @@ class FieldEmbedding(nn.Module):
 
 
 class ItemTower(nn.Module):
-    def __init__(self, item_codes: np.ndarray, cardinalities: Sequence[int], p: dict[str, Any]) -> None:
+    def __init__(self, item_codes: np.ndarray, cardinalities: Sequence[int], p: dict[str, Any],
+                 wide_codes: np.ndarray | None = None, wide_sizes: Sequence[int] = ()) -> None:
         super().__init__()
         dim = int(p["embedding_dim"])
         self.fields = FieldEmbedding(item_codes, cardinalities, dim)
@@ -77,12 +78,22 @@ class ItemTower(nn.Module):
         self.item_id = nn.Embedding(self.n_items + 1, dim) if p["use_item_id"] else None
         in_dim = self.fields.out_dim + (dim if self.item_id is not None else 0)
         self.mlp = _mlp([in_dim, *p["hidden"], int(p["output_dim"])], float(p["dropout"]))
+        # wide part: one-hot of each wide field (category_small / brand / bucket ...)
+        self.wide_sizes = list(wide_sizes)
+        if self.wide_sizes:
+            offsets = np.cumsum([0, *self.wide_sizes[:-1]])
+            self.register_buffer("wide_index", torch.from_numpy(wide_codes + offsets), persistent=False)
 
     def forward(self, rows: torch.Tensor) -> torch.Tensor:
         x = self.fields(rows)
         if self.item_id is not None:
             x = torch.cat([x, self.item_id(rows)], dim=-1)
-        return F.normalize(self.mlp(x), dim=-1)
+        deep = F.normalize(self.mlp(x), dim=-1)
+        if not self.wide_sizes:
+            return deep
+        wide = deep.new_zeros((*rows.shape, sum(self.wide_sizes)))
+        wide.scatter_(-1, self.wide_index[rows], 1.0)
+        return torch.cat([deep, wide], dim=-1)
 
 
 class UserTower(nn.Module):
@@ -105,6 +116,10 @@ class UserTower(nn.Module):
         in_dim = (2 * self.history.out_dim + 2 * dim + 1 + profile_dim
                   + (dim if self.user_id is not None else 0))
         self.mlp = _mlp([in_dim, *p["hidden"], int(p["output_dim"])], float(p["dropout"]))
+        self.wide_slices: list[tuple[int, int]] = []          # profile slices (long-term shares)
+        self.wide_hist: list[tuple[int, int]] = []            # (item field column, size): recent-window shares
+        self.wide_eps = float(p.get("wide_eps", 1e-3))
+        self.wide_weight: nn.Embedding | None = None
 
     def forward(self, batch: dict[str, torch.Tensor]) -> torch.Tensor:
         hist, et = batch["hist"], batch["hist_et"]               # [B, H] (pad = n_items)
@@ -122,7 +137,30 @@ class UserTower(nn.Module):
         if self.user_id is not None:
             uid = batch["user"]
             parts.append(self.user_id(torch.where(uid < 0, torch.full_like(uid, self.n_users), uid)))
-        return F.normalize(self.mlp(torch.cat(parts, dim=-1)), dim=-1)
+        deep = F.normalize(self.mlp(torch.cat(parts, dim=-1)), dim=-1)
+        if self.wide_weight is None:
+            return deep
+        # wide part: per-persona weight x log(user's share of the item's field value);
+        # its dot product with the item's one-hot = sum_f w_f * log(share_f[value_f(item)])
+        shares = []
+        if self.wide_slices:
+            profile = batch["profile"].float()
+            shares += [profile[:, a:b] for a, b in self.wide_slices]
+        if self.wide_hist:                      # event-weighted share inside the recent-click window
+            codes = self.history.codes[hist]                            # [B, H, n_fields]
+            total = w.sum(1, keepdim=True).clamp_min(1e-6)
+            for col, size in self.wide_hist:
+                counts = w.new_zeros((len(hist), size)).scatter_add_(1, codes[..., col], w)
+                shares.append(counts / total)
+        weight = self.wide_weight(batch["persona"])                     # [B, n_wide]
+        wide = [weight[:, j:j + 1] * torch.log(s + self.wide_eps) for j, s in enumerate(shares)]
+        return torch.cat([deep, *wide], dim=-1)
+
+    def enable_wide(self, slices: Sequence[tuple[int, int]], hist_fields: Sequence[tuple[int, int]],
+                    n_persona: int, init: float) -> None:
+        self.wide_slices, self.wide_hist = list(slices), list(hist_fields)
+        self.wide_weight = nn.Embedding(n_persona, len(self.wide_slices) + len(self.wide_hist))
+        nn.init.constant_(self.wide_weight.weight, init)
 
 
 class TwoTower(nn.Module):
@@ -130,11 +168,31 @@ class TwoTower(nn.Module):
         super().__init__()
         self.meta = log_meta
         card = items.cardinalities()
-        self.item_tower = ItemTower(items.codes, card, p)
-        self.user_tower = UserTower(items.codes, card, len(log_meta["persona_vocab"]) + 1,
+        wide = list(p.get("wide_fields") or [])                 # long-term shares (profile)
+        wide_hist = list(p.get("wide_history_fields") or [])    # shares in the recent-click window
+        if wide and not p.get("use_profile", True):
+            raise ValueError("two_tower.wide_fields needs use_profile: true (shares come from the profile)")
+        sizes = dict(zip(items.fields, card))
+        unknown = set(wide_hist) - set(items.fields)
+        if unknown:
+            raise ValueError(f"two_tower.wide_history_fields: unknown item fields {sorted(unknown)}")
+        all_wide = wide + wide_hist
+        wide_codes = (np.stack([items.column(f) for f in all_wide], axis=1).astype(np.int64)
+                      if all_wide else None)
+        self.item_tower = ItemTower(items.codes, card, p, wide_codes, [sizes[f] for f in all_wide])
+        n_persona = len(log_meta["persona_vocab"]) + 1
+        self.user_tower = UserTower(items.codes, card, n_persona,
                                     len(log_meta["preferred_vocab"]) + 1, log_meta["n_users"],
                                     len(log_meta["event_types"]), log_meta["event_weights"],
                                     profile_dim(items) if p.get("use_profile", True) else 0, p)
+        if all_wide:
+            starts = dict(zip(PROFILE_FIELDS, np.cumsum([0, *[sizes[f] for f in PROFILE_FIELDS]])))
+            unknown = set(wide) - set(PROFILE_FIELDS)
+            if unknown:
+                raise ValueError(f"two_tower.wide_fields must be in {PROFILE_FIELDS}: {sorted(unknown)}")
+            self.user_tower.enable_wide([(int(starts[f]), int(starts[f]) + sizes[f]) for f in wide],
+                                        [(items.fields.index(f), sizes[f]) for f in wide_hist],
+                                        n_persona, float(p.get("wide_init", 0.05)))
         self.temperature = float(p["temperature"])
 
     @torch.no_grad()
@@ -298,7 +356,7 @@ class CandidateGenerator:
         self.item_vectors: np.ndarray | None = None      # set by load(); scores extra candidates
 
     @classmethod
-    def load(cls, config: Stage12Config, items: ItemTable | None = None) -> "CandidateGenerator":
+    def load(cls, config: RetrievalRankingConfig, items: ItemTable | None = None) -> "CandidateGenerator":
         """학습 결과(two_tower.pt, items.index, item_embeddings.npy)로 서빙용 후보 생성기를
         만드는 대체 생성자. Ranker.load와 같은 이유로 파일 로딩을 생성자와 분리했다.
 
@@ -359,7 +417,7 @@ class CandidateGenerator:
 
 
 # ---------------------------------------------------------------- training
-def train(config: Stage12Config) -> dict[str, Any]:
+def train(config: RetrievalRankingConfig) -> dict[str, Any]:
     started = time.perf_counter()
     p = config.two_tower
     set_seed(config.seed)
@@ -479,7 +537,7 @@ def train(config: Stage12Config) -> dict[str, Any]:
     return report
 
 
-def write_index(config: Stage12Config, vectors: np.ndarray | None = None) -> dict[str, Any]:
+def write_index(config: RetrievalRankingConfig, vectors: np.ndarray | None = None) -> dict[str, Any]:
     out = config.output_dir
     vectors = vectors if vectors is not None else np.load(out / ITEM_EMB_FILE)
     t0 = time.perf_counter()
@@ -493,9 +551,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["train", "index"])
-    parser.add_argument("--config", type=Path, default=Path("config/stage12.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("config/retrieval_ranking.yaml"))
     args = parser.parse_args()
-    config = Stage12Config.from_yaml(args.config)
+    config = RetrievalRankingConfig.from_yaml(args.config)
     if args.command == "train":
         train(config)
     else:

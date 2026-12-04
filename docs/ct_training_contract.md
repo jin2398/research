@@ -5,7 +5,7 @@
 - CT의 로그 증가 감지, 성능 경고, 상태 저장을 검증했다.
 - 모의 학습 명령의 성공·실패 처리를 검증했다.
 - 실제 모델 학습·평가·서빙 반영은 아직 연결하지 않았다.
-- 아래 학습 경로와 명령은 첨부된 stage12.yaml 기준이다.
+- 아래 학습 경로와 명령은 첨부된 retrieval_ranking.yaml 기준이다.
 - 실제 연결 전에 모델 담당자와 실행 환경 및 데이터 규격을 확정한다.
 
 ## 데이터 연결
@@ -17,7 +17,7 @@
 | 상품 특성 | data/product_features.csv |
 | 상품 정보 | data/hm_products.csv |
 | 평가 지표 | data/recommendation_metrics.json |
-| 학습 산출물 폴더 | artifacts/recommendation/stage12 |
+| 학습 산출물 폴더 | artifacts/recommendation/retrieval_ranking |
 
 시연 CT의 로그를 실제 학습 입력으로 자동 간주하지 않는다.
 실제 CT는 학습 대상에 포함되는 데이터의 증가를 감시하도록 연결한다.
@@ -26,13 +26,13 @@
 ## 설정 파일에 안내된 실행 순서
 
 1. Stage 1 학습
-   python -m src.recommendation.two_tower train --config config/stage12.yaml
+   python -m src.recommendation.two_tower train --config config/retrieval_ranking.yaml
 
 2. Stage 2 학습
-   python -m src.recommendation.deepfm train --config config/stage12.yaml
+   python -m src.recommendation.deepfm train --config config/retrieval_ranking.yaml
 
 3. 평가
-   python -m src.evaluation.evaluate_stage12 --config config/stage12.yaml
+   python -m src.evaluation.evaluate_retrieval_ranking --config config/retrieval_ranking.yaml
 
 위 명령의 실제 실행 가능 여부와 실행 환경은 아직 검증하지 않았다.
 CT에서 호출할 최종 명령은 모델 담당자와 확정한다.

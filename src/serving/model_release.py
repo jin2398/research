@@ -47,8 +47,8 @@ def resolve_result(root: Path, release: dict) -> Path:
     if result.parent.name != release["run_id"] or result.name != "result.json":
         raise ValueError("Release run directory does not match run_id")
     validate_training_result(result, release["run_id"])
-    if not (result.parent / "stage12.yaml").is_file():
-        raise ValueError("Release stage12.yaml is missing")
+    if not (result.parent / "retrieval_ranking.yaml").is_file():
+        raise ValueError("Release retrieval_ranking.yaml is missing")
     return result
 
 

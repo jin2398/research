@@ -350,7 +350,7 @@
     }
   },
   "stage2_grid": {
-    "candidates": "artifacts/recommendation/stage12/stage2_test_candidates.npz",
+    "candidates": "artifacts/recommendation/retrieval_ranking/stage2_test_candidates.npz",
     "users": 8054,
     "users_without_candidates": 0,
     "rows": [

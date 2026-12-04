@@ -51,7 +51,7 @@ docker compose up --build     # 처음 한 번은 5~10분 (이후에는 docker c
 docker compose down                  # 끄기
 docker compose up -d --build         # 코드를 고친 뒤 다시 켜기 (--build 필수)
 docker compose restart simulator     # config/simulator.yaml 수정 반영
-docker compose restart api           # config/stage12.yaml 수정 반영
+docker compose restart api           # config/retrieval_ranking.yaml 수정 반영
 docker logs -f simulator             # 시뮬레이터 로그 보기
 ```
 
@@ -229,7 +229,7 @@ python -m src.simulator --no-api --max-events 300
 | `Segmentation fault` (macOS 테스트 중) | `OMP_NUM_THREADS=1`로 설정 후 다시 실행 |
 | 첫 실행이 몇 분째 멈춤 | CLIP 모델(약 600MB) 다운로드 중일 수 있습니다. `artifacts/search/model_cache/`를 팀원에게 받아 넣으면 생략 |
 | `CLIP 검색 모델을 로드할 수 없습니다` | 인터넷 연결 확인, 또는 `artifacts/search/` 폴더가 빠지지 않았는지 확인 |
-| 추천 API가 503 | `artifacts/recommendation/stage12/` 폴더와 `data/*.csv` 확인 |
+| 추천 API가 503 | `artifacts/recommendation/retrieval_ranking/` 폴더와 `data/*.csv` 확인 |
 | 컨테이너가 갑자기 종료 (`Exited (137)`) | 메모리 부족. Docker 메모리를 4GB 이상으로 |
 | 코드를 고쳤는데 그대로임 (Docker) | `docker compose up -d --build`로 다시 빌드 |
 | 이미지 검색이 200ms를 넘음 | 알려진 한계 (CPU에서 CLIP 이미지 인코딩). README 5절 참고 |

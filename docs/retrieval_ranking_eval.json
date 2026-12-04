@@ -1,0 +1,216 @@
+{
+  "protocol": {
+    "data": "data/behavior_logs.csv",
+    "rows": {
+      "total": 1000000,
+      "train": 800000,
+      "valid": 100000,
+      "test": 100000,
+      "click_events": 888780
+    },
+    "split_times": {
+      "train": [
+        "2025-01-01 00:00:04",
+        "2025-03-13 23:59:56"
+      ],
+      "valid": [
+        "2025-03-14 00:00:01",
+        "2025-03-22 23:59:59"
+      ],
+      "test": [
+        "2025-03-23 00:00:02",
+        "2025-03-31 23:59:56"
+      ]
+    },
+    "split": "time-based over all rows, train/valid/test = 0.8/0.1/0.1",
+    "context": "train+valid (user history, popularity)",
+    "two_tower_trained_on": "train",
+    "deepfm_trained_on": "train context -> valid labels",
+    "truth": "items viewed/carted/purchased in the test period",
+    "users": 8054,
+    "catalog_size": 70831,
+    "k": 50,
+    "recall_k": 300,
+    "random_seed": 42,
+    "hardware": {
+      "platform": "Windows-11-10.0.26200-SP0",
+      "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+      "logical_cpus": 12,
+      "python": "3.13.9",
+      "torch": "2.15.0+cpu",
+      "faiss": "1.15.1",
+      "gpu": false,
+      "torch_threads": 4,
+      "measured_at": "2026-12-04T01:50:14"
+    }
+  },
+  "stage1": {
+    "two_tower_faiss_recall_at_300": 0.2775,
+    "two_tower_exact_recall_at_300": 0.2775,
+    "popularity_recall_at_300": 0.0758,
+    "index_type": "hnsw",
+    "lift_vs_popularity": 2.6609,
+    "recall_by_persona": {
+      "brand_loyal": 0.5382,
+      "cautious_explorer": 0.1155,
+      "impulse_buyer": 0.1031,
+      "pragmatist": 0.2973,
+      "trendsetter": 0.2069,
+      "value_seeker": 0.3576
+    },
+    "ranking_pool_recall": 0.2817,
+    "ranking_pool": "FAISS top-300 + up to 30 recent clicks not in it"
+  },
+  "stage2": {
+    "recent_candidates_per_user": 30,
+    "impressions": 2554720,
+    "ctr": 0.00658,
+    "cvr": 0.00122,
+    "auc_ctr_deepfm": 0.7284,
+    "auc_cvr_deepfm": 0.6975,
+    "auc_ctr_two_tower_score": 0.5587,
+    "auc_ctr_popularity": 0.6399,
+    "auc_ctr_deepfm_faiss_candidates_only": 0.7214,
+    "auc_lift_vs_two_tower": 0.3037
+  },
+  "strategies": {
+    "popularity": {
+      "users": 8054,
+      "k": 50,
+      "hit_rate_at_50": 0.0995,
+      "ndcg_at_50": 0.0083,
+      "recall_at_50": 0.0176,
+      "mrr_at_50": 0.0108,
+      "coverage": 0.0007
+    },
+    "two_tower": {
+      "users": 8054,
+      "k": 50,
+      "hit_rate_at_50": 0.3008,
+      "ndcg_at_50": 0.0308,
+      "recall_at_50": 0.0664,
+      "mrr_at_50": 0.0348,
+      "coverage": 0.1209
+    },
+    "two_tower+deepfm": {
+      "users": 8054,
+      "k": 50,
+      "hit_rate_at_50": 0.3033,
+      "ndcg_at_50": 0.0313,
+      "recall_at_50": 0.0649,
+      "mrr_at_50": 0.037,
+      "coverage": 0.1821
+    },
+    "two_tower+deepfm+stage3": {
+      "users": 8054,
+      "k": 50,
+      "hit_rate_at_50": 0.2972,
+      "ndcg_at_50": 0.0288,
+      "recall_at_50": 0.0626,
+      "mrr_at_50": 0.0312,
+      "coverage": 0.2232
+    }
+  },
+  "lift_vs_popularity_hit_rate": {
+    "two_tower": 2.0231,
+    "two_tower+deepfm": 2.0482,
+    "two_tower+deepfm+stage3": 1.9869
+  },
+  "stage3": {
+    "lists": 8054,
+    "reason_counts": {
+      "ranking": 383969,
+      "new_arrival": 8054,
+      "mab_exploration": 8054,
+      "session_interest": 2623
+    },
+    "exploration_slots_per_list": 1.0,
+    "new_arrival_per_list": 1.0,
+    "max_same_category_run": 2,
+    "lists_violating_diversity": 0,
+    "cold_start_lists": 0,
+    "top10_exploration_slots_per_list": 1.0
+  },
+  "latency": {
+    "candidate_generation": {
+      "calls": 100,
+      "warmup": 10,
+      "p50_ms": 2.231,
+      "p95_ms": 2.883
+    },
+    "ranking": {
+      "calls": 100,
+      "warmup": 10,
+      "p50_ms": 1.807,
+      "p95_ms": 2.251
+    },
+    "reranking": {
+      "calls": 110,
+      "p50_ms": 5.931,
+      "p95_ms": 6.832
+    },
+    "sum_p95_ms": 11.966
+  },
+  "ceiling": {
+    "users": 8054,
+    "k": 300,
+    "history_small_recall_at_300": 0.2395,
+    "history_bucket_recall_at_300": 0.2502,
+    "oracle_bucket_recall_at_300": 0.2666,
+    "oracle_small_recall_at_300": 0.4102,
+    "note": "oracle_* use test-period categories (not achievable by a model)",
+    "elapsed_s": 24.3
+  },
+  "headline": {
+    "recall_at_300": 0.2775,
+    "auc": 0.7284,
+    "hit_rate_at_50": 0.2972,
+    "ndcg_at_50": 0.0288,
+    "coverage": 0.2232,
+    "candidate_p95_ms": 2.883
+  },
+  "headline_source": {
+    "lists": "two_tower+deepfm+stage3"
+  },
+  "targets": {
+    "recall_at_300": 0.3,
+    "auc": 0.7,
+    "hit_rate_at_50": 0.2,
+    "ndcg_at_50": 0.08,
+    "coverage": 0.2,
+    "candidate_p95_ms": 100.0
+  },
+  "passed": {
+    "recall_at_300": false,
+    "auc": true,
+    "hit_rate_at_50": true,
+    "ndcg_at_50": false,
+    "coverage": true,
+    "candidate_p95_ms": true
+  },
+  "elapsed_s": 126.3,
+  "api_bench": {
+    "calls": 100,
+    "warmup": 10,
+    "top_n": 10,
+    "load_s": 8.9,
+    "latency": {
+      "candidate_ms": {
+        "p50": 2.578,
+        "p95": 2.931
+      },
+      "ranking_ms": {
+        "p50": 1.986,
+        "p95": 2.362
+      },
+      "reranking_ms": {
+        "p50": 7.303,
+        "p95": 8.766
+      },
+      "total_ms": {
+        "p50": 11.843,
+        "p95": 13.813
+      }
+    }
+  }
+}

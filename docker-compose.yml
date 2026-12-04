@@ -34,7 +34,7 @@ services:
       # torch·faiss 스레드 수. 기본값(CPU 전체)은 서로 경합해 추천 p95가 200ms를 넘었다 (README 5절)
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
-      # 추천 정렬 전략 교체 (deepfm | similarity | newest | popularity). 비우면 config/stage12.yaml 값
+      # 추천 정렬 전략 교체 (deepfm | similarity | newest | popularity). 비우면 config/retrieval_ranking.yaml 값
       RANKING_STRATEGY: ${RANKING_STRATEGY:-}
     volumes:
       - ./data:/app/data

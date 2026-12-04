@@ -9,7 +9,7 @@
 환경변수
   REDIS_URL         Redis 주소 (기본 redis://localhost:6379/0)
   PRELOAD_MODELS    1이면 서버 시작 시 검색·추천 모델을 미리 로딩 (기본 1)
-  RANKING_STRATEGY  추천 정렬 전략 (config/stage12.yaml serving.ranking_strategy 보다 우선)
+  RANKING_STRATEGY  추천 정렬 전략 (config/retrieval_ranking.yaml serving.ranking_strategy 보다 우선)
 """
 
 from __future__ import annotations
@@ -71,7 +71,7 @@ class Services:
     def _candidate(self, release):
         from src.recommendation.pipeline import RecommendationService
         result = model_release.resolve_result(ROOT, release)
-        path = result.parent / "stage12.yaml"
+        path = result.parent / "retrieval_ranking.yaml"
         config = yaml.safe_load(path.read_text(encoding="utf-8"))
         if Path(config["output"]["dir"]).resolve() != result.parent / "model":
             raise ValueError("Candidate output directory differs from validated run")

@@ -91,10 +91,10 @@ def main() -> None:
     try:
         os.chdir(run_dir)
         from src.recommendation.pipeline import retrain
-        from src.recommendation.stage12_data import Stage12Config
+        from src.recommendation.dataset import RetrievalRankingConfig
 
         with batched_evaluation(batch_size=4096):
-            retrain(Stage12Config.from_yaml(generated))
+            retrain(RetrievalRankingConfig.from_yaml(generated))
     finally:
         os.chdir(previous_cwd)
 

@@ -1,11 +1,11 @@
 """Cache the real Stage 2 (Two-Tower -> DeepFM) output for the test users, so Stage 3
 experiments can run on it without loading torch + faiss again.
 
-Candidates are built exactly as in ``evaluate_stage12.run`` (context = train+valid,
+Candidates are built exactly as in ``evaluate_retrieval_ranking.run`` (context = train+valid,
 pool = FAISS top-``recall_k`` + up to ``recent_candidates`` recent clicks, score =
 ``Ranker.score``), so Stage 3 metrics here match ``two_tower+deepfm+stage3`` there.
 
-    OMP_NUM_THREADS=1 python -m src.evaluation.stage2_candidates --config config/stage12.yaml
+    OMP_NUM_THREADS=1 python -m src.evaluation.stage2_candidates --config config/retrieval_ranking.yaml
 
 On macOS, OMP_NUM_THREADS=1 avoids the torch/faiss OpenMP crash.
 """
@@ -20,18 +20,18 @@ from pathlib import Path
 import faiss  # noqa: F401  (import before torch)
 import numpy as np
 
-DEFAULT_PATH = Path("artifacts/recommendation/stage12/stage2_test_candidates.npz")
+DEFAULT_PATH = Path("artifacts/recommendation/retrieval_ranking/stage2_test_candidates.npz")
 
 
 def export(config_path: Path, out_path: Path = DEFAULT_PATH) -> Path:
     from ..recommendation.deepfm import Ranker, build_impressions
-    from ..recommendation.stage12_data import (SPLIT_TEST, SPLIT_TRAIN, SPLIT_VALID, EventLog,
-                                               ItemTable, Stage12Config, UserStates,
-                                               item_popularity)
+    from ..recommendation.dataset import (SPLIT_TEST, SPLIT_TRAIN, SPLIT_VALID, EventLog,
+                                          ItemTable, RetrievalRankingConfig, UserStates,
+                                          item_popularity)
     from ..recommendation.two_tower import CandidateGenerator
 
     started = time.perf_counter()
-    config = Stage12Config.from_yaml(config_path)
+    config = RetrievalRankingConfig.from_yaml(config_path)
     ev = config.evaluation
     items = ItemTable.load(config.output_dir / "encoders.json")
     log = EventLog.load(config, items)
@@ -49,7 +49,7 @@ def export(config_path: Path, out_path: Path = DEFAULT_PATH) -> Path:
                             int(ev["recall_k"]), int(config.deepfm.get("recent_candidates", 0)))
     score = ranker.score(*ranker.predict(imp.sparse, imp.dense))
 
-    # per user, sorted by score (stable), as evaluate_stage12 builds stage2_out
+    # per user, sorted by score (stable), as evaluate_retrieval_ranking builds stage2_out
     bounds = np.flatnonzero(np.diff(imp.user)) + 1
     user_ids, offsets, rows_out, scores_out = [], [0], [], []
     for rows, sc, us in zip(np.split(imp.rows, bounds), np.split(score, bounds),
@@ -84,7 +84,7 @@ def load(path: Path = DEFAULT_PATH) -> dict[str, list[tuple[str, float]]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--config", type=Path, default=Path("config/stage12.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("config/retrieval_ranking.yaml"))
     parser.add_argument("--out", type=Path, default=DEFAULT_PATH)
     args = parser.parse_args()
     export(args.config, args.out)

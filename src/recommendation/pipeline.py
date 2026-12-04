@@ -7,10 +7,10 @@ session clicks from the Redis feature store as ``recent_clicks`` (product ids, o
 -> newest); they are appended to the user's snapshot so the current session is
 reflected immediately in both the User Tower and the ranker.
 
-    python -m src.recommendation.pipeline build-state --config config/stage12.yaml
+    python -m src.recommendation.pipeline build-state --config config/retrieval_ranking.yaml
     python -m src.recommendation.pipeline demo --user-id U00001 --top-n 10
     python -m src.recommendation.pipeline demo --user-id NEW_USER          # cold start
-    python -m src.recommendation.pipeline bench --calls 100 --save         # p95 -> docs/stage12_eval.json
+    python -m src.recommendation.pipeline bench --calls 100 --save         # p95 -> docs/retrieval_ranking_eval.json
 """
 
 from __future__ import annotations
@@ -27,14 +27,14 @@ import numpy as np
 
 from .deepfm import Ranker
 from .strategies import get_strategy, resolve_name
-from .stage12_data import EventLog, ItemTable, Stage12Config, UserStates, item_popularity
+from .dataset import EventLog, ItemTable, RetrievalRankingConfig, UserStates, item_popularity
 from .two_tower import CandidateGenerator
 
 STATE_FILE = "user_state.pkl"
 POPULARITY_FILE = "popularity.npy"
 
 
-def build_serving_state(config: Stage12Config, items: ItemTable) -> tuple[UserStates, np.ndarray]:
+def build_serving_state(config: RetrievalRankingConfig, items: ItemTable) -> tuple[UserStates, np.ndarray]:
     """Snapshot of every logged event (all splits) = what the live service knows."""
     log = EventLog.load(config, items)
     everything = np.ones(len(log.user), dtype=bool)
@@ -48,11 +48,11 @@ def build_serving_state(config: Stage12Config, items: ItemTable) -> tuple[UserSt
 
 
 class RecommendationService:
-    def __init__(self, config_path: Path | str = "config/stage12.yaml",
+    def __init__(self, config_path: Path | str = "config/retrieval_ranking.yaml",
                  rerank_config: Path | str | None = "config/rerank.yaml",
                  use_stage3: bool = True, ranking_strategy: str | None = None) -> None:
         t0 = time.perf_counter()
-        self.config = Stage12Config.from_yaml(config_path)
+        self.config = RetrievalRankingConfig.from_yaml(config_path)
         # Stage 2 정렬 기준: config의 serving.ranking_strategy 또는 환경변수 RANKING_STRATEGY
         self.strategy = get_strategy(resolve_name(self.config.raw, ranking_strategy))
         self._newness: np.ndarray | None = None
@@ -140,19 +140,19 @@ class RecommendationService:
             self.reranker.record_feedback(product_id, clicked)
 
 
-def retrain(config: Stage12Config) -> None:
+def retrain(config: RetrievalRankingConfig) -> None:
     """One command for the CT pipeline (ct_monitor.py --train-command runs a single
     process without a shell): Two-Tower -> FAISS -> DeepFM -> serving state ->
-    evaluation (docs/stage12_eval.json + data/recommendation_metrics.json).
+    evaluation (docs/retrieval_ranking_eval.json + data/recommendation_metrics.json).
     Exit code 0 = every step finished. Item encodings are rebuilt from the catalog."""
-    from ..evaluation import evaluate_stage12
+    from ..evaluation import evaluate_retrieval_ranking
     from . import deepfm, two_tower
 
     (config.output_dir / "encoders.json").unlink(missing_ok=True)
     two_tower.train(config)
     deepfm.train(config)
     build_serving_state(config, ItemTable.load(config.output_dir / "encoders.json"))
-    evaluate_stage12.write_outputs(config, evaluate_stage12.run(config))
+    evaluate_retrieval_ranking.write_outputs(config, evaluate_retrieval_ranking.run(config))
 
 
 def _bench(service: RecommendationService, calls: int, top_n: int) -> dict[str, Any]:
@@ -173,7 +173,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["build-state", "demo", "bench", "retrain"])
-    parser.add_argument("--config", type=Path, default=Path("config/stage12.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("config/retrieval_ranking.yaml"))
     parser.add_argument("--rerank-config", type=Path, default=Path("config/rerank.yaml"))
     parser.add_argument("--no-stage3", action="store_true")
     parser.add_argument("--user-id", default="U00001")
@@ -184,10 +184,10 @@ def main() -> None:
                         help="bench: store the result as api_bench in evaluation.report_path")
     args = parser.parse_args()
     if args.command == "retrain":
-        retrain(Stage12Config.from_yaml(args.config))
+        retrain(RetrievalRankingConfig.from_yaml(args.config))
         return
     if args.command == "build-state":
-        config = Stage12Config.from_yaml(args.config)
+        config = RetrievalRankingConfig.from_yaml(args.config)
         states, _ = build_serving_state(config, ItemTable.load(config.output_dir / "encoders.json"))
         print(f"[pipeline] user state for {len(states.user_ids)} users -> {config.output_dir / STATE_FILE}")
         return

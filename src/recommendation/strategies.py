@@ -6,7 +6,7 @@ Stage 1(Two-Tower 후보 300개)과 Stage 3(Re-ranking)는 그대로 두고,
 
 선택 방법 (우선순위 순)
   1. 환경변수  RANKING_STRATEGY=newest
-  2. config/stage12.yaml  →  serving.ranking_strategy: newest
+  2. config/retrieval_ranking.yaml  →  serving.ranking_strategy: newest
 
 전략 추가 방법: RankingStrategy를 상속한 클래스를 만들고 @register 를 붙이면 끝.
 
@@ -23,7 +23,7 @@ import numpy as np
 
 if TYPE_CHECKING:  # pragma: no cover
     from .pipeline import RecommendationService
-    from .stage12_data import UserContext
+    from .dataset import UserContext
 
 DEFAULT_STRATEGY = "deepfm"
 ENV_VAR = "RANKING_STRATEGY"
