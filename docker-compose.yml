@@ -62,6 +62,7 @@ services:
       - "8501:8501"
     environment:
       CODISAY_API_BASE_URL: http://api:8000
+      CODISAY_PUBLIC_API_BASE_URL: ${CODISAY_PUBLIC_API_BASE_URL:-http://127.0.0.1:8000}
     volumes:
       - ./data:/app/data
       - ./artifacts:/app/artifacts
@@ -85,6 +86,26 @@ services:
         condition: service_healthy
       dashboard:
         condition: service_started
+    restart: unless-stopped
+
+  ct:
+    profiles: ["continuous-training"]
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    image: research-api
+    command: ["python", "ct_cycle.py", "--watch", "--interval-sec", "60", "--train", "--deploy"]
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./docs:/app/docs
+      - ./config:/app/config
+    environment:
+      OMP_NUM_THREADS: "4"
+      MKL_NUM_THREADS: "4"
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

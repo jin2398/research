@@ -9,9 +9,30 @@ import requests
 
 
 def get_api_base() -> str:
-    base = os.getenv('CODISAY_API_BASE_URL', '').strip().rstrip('/')
+    base = os.getenv('CODISAY_API_BASE_URL', 'http://127.0.0.1:8000').strip().rstrip('/')
     parts = urlsplit(base)
     return base if parts.scheme in ('http', 'https') and parts.netloc else ''
+
+
+def get_public_api_base() -> str:
+    base = os.getenv('CODISAY_PUBLIC_API_BASE_URL', 'http://127.0.0.1:8000').strip().rstrip('/')
+    parts = urlsplit(base)
+    if parts.scheme not in ('http', 'https') or not parts.netloc:
+        raise ValueError('CODISAY_PUBLIC_API_BASE_URL must be an HTTP(S) URL')
+    return base
+
+
+def record_product_click(user_id: str, product_id: str, event_id: str, session_id: str) -> dict:
+    try:
+        response = requests.post(get_api_base() + '/api/events', json={
+            'user_id': user_id, 'product_id': product_id, 'event_type': 'click',
+            'event_id': event_id, 'session_id': session_id, 'source': 'ui',
+        }, timeout=(3.05, 35))
+        if response.status_code != 200:
+            raise ValueError('클릭 반영을 완료하지 못했습니다. 같은 버튼으로 재시도하세요. ' + response.text[:500])
+        return response.json()
+    except requests.RequestException as exc:
+        raise ValueError('연결 실패: 같은 버튼으로 재시도하면 중복 로그를 방지합니다.') from exc
 
 
 def parse_results(data: Any) -> list[dict]:

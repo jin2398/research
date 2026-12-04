@@ -221,7 +221,7 @@ class EventLog:
                    c["persona"], c["preferred_category"]]
         df = pd.read_csv(config.data["events_path"], usecols=usecols, dtype=str,
                          encoding="utf-8-sig")
-        df["_t"] = pd.to_datetime(df[c["timestamp"]])
+        df["_t"] = pd.to_datetime(df[c["timestamp"]], format="mixed", utc=True).dt.as_unit("ns")
         df = df.sort_values("_t", kind="stable").reset_index(drop=True)
         n = len(df)
         a, b = int(n * config.train_ratio), int(n * (config.train_ratio + config.valid_ratio))

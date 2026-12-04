@@ -15,8 +15,11 @@
 from __future__ import annotations
 
 import os
+import csv
+import sqlite3
 import threading
 import time
+from functools import lru_cache
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
@@ -28,9 +31,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 from redis.exceptions import RedisError
+from filelock import FileLock, Timeout
+import yaml
 
 from src.serving import feature_store as fs
 from src.serving import search_bridge
+from src.serving import event_log, model_release
 from src.serving.schemas import (
     ActionRequest,
     EventRequest,
@@ -58,6 +64,59 @@ class Services:
         self.recommender: Any = None
         self.recommender_error: str | None = None
         self._lock = threading.Lock()          # 추천 + MAB 피드백은 순서대로 처리
+        self._release_lock = threading.Lock()
+        self.active_release = None
+        self.deployment_error = None
+
+    def _candidate(self, release):
+        from src.recommendation.pipeline import RecommendationService
+        result = model_release.resolve_result(ROOT, release)
+        path = result.parent / "stage12.yaml"
+        config = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if Path(config["output"]["dir"]).resolve() != result.parent / "model":
+            raise ValueError("Candidate output directory differs from validated run")
+        evaluation = config["evaluation"]
+        svc = RecommendationService(config_path=path,
+            rerank_config=evaluation.get("rerank_config"),
+            use_stage3=bool(evaluation.get("run_stage3")))
+        # Exercise the complete serving path before publishing anything.
+        RecommendResponse.model_validate(svc.recommend("CT_RELEASE_PROBE", 3))
+        return svc
+
+    def check_release(self):
+        if not self._release_lock.acquire(blocking=False):
+            return
+        directory = model_release.release_dir(ROOT)
+        request = None
+        try:
+            request = model_release.read_json(directory / "request.json")
+            if not request:
+                return
+            if (self.active_release or {}).get('request_id') == request['request_id']:
+                return
+            status = model_release.read_json(directory / "status.json")
+            if status and status.get("request_id") == request["request_id"]:
+                return
+            candidate = self._candidate(request)
+            with self._lock:
+                # One pointer carries both model identity and its evaluated metrics.
+                model_release.atomic_json(directory / "active.json", request)
+                self.recommender = candidate
+                self.active_release = request
+                self.recommender_error = None
+                self.deployment_error = None
+            model_release.atomic_json(directory / "status.json", {**request, "status": "active"})
+        except Exception as exc:
+            if request and (self.active_release or {}).get('request_id') == request.get('request_id'):
+                _log(f"Model active; could not write advisory status: {exc}")
+                return
+            self.deployment_error = str(exc)
+            _log(f"CT deployment failed; current model retained: {exc}")
+            if request:
+                model_release.atomic_json(directory / "status.json",
+                    {**request, "status": "failed", "error": str(exc)})
+        finally:
+            self._release_lock.release()
 
     def load_recommender(self) -> Any:
         if self.recommender is None:
@@ -65,8 +124,10 @@ class Services:
                 if self.recommender is None:
                     from src.recommendation.pipeline import RecommendationService
 
-                    svc = RecommendationService()
+                    release = model_release.read_json(model_release.release_dir(ROOT) / "active.json")
+                    svc = self._candidate(release) if release else RecommendationService()
                     self.recommender = svc
+                    self.active_release = release
                     _log(f"Two-Tower + FAISS 후보 생성 모델 로딩 완료 ({svc.items.n_items:,} 상품)")
                     _log(f"DeepFM Ranking 모델 로딩 완료 (정렬 전략: {svc.strategy.name})")
                     _log(f"Stage 3 Re-ranking 로딩 완료 (총 {svc.load_s}s)")
@@ -100,7 +161,21 @@ async def lifespan(_: FastAPI):
             services.recommender_error = str(exc)
             _log(f"추천 모델 로딩 실패 (추천 API는 503 응답): {exc}")
     _log("http://localhost:8000 에서 API 서버 시작 (문서: /docs)")
-    yield
+    stop = threading.Event()
+    def watch_releases():
+        while not stop.is_set():
+            try:
+                services.check_release()
+            except Exception as exc:
+                _log(f"CT release watcher: {exc}")
+            stop.wait(5)
+    watcher = threading.Thread(target=watch_releases, daemon=True, name="ct-release")
+    watcher.start()
+    try:
+        yield
+    finally:
+        stop.set()
+        watcher.join(timeout=1)
 
 
 class UTF8JSONResponse(JSONResponse):
@@ -144,6 +219,9 @@ def api_status():
             "model_loaded": svc is not None,
             "ranking_strategy": getattr(getattr(svc, "strategy", None), "name", None),
             "error": services.recommender_error,
+            "active_run_id": (services.active_release or {}).get("run_id"),
+            "model_version": (services.active_release or {}).get("model_version", "base"),
+            "deployment_error": services.deployment_error,
         },
     }
 
@@ -261,24 +339,51 @@ def recommend(user_id: str = Query(min_length=1, max_length=64),
 
 
 # ------------------------------------------------------------------ 이벤트
-def _save_event(user_id: str, product_id: str, event_type: str) -> EventResponse:
+@lru_cache(maxsize=1)
+def _catalog_ids():
+    with (ROOT / "data/product_features.csv").open(encoding="utf-8-sig", newline="") as handle:
+        return {row["article_id"] for row in csv.DictReader(handle)}
+
+
+def _save_event(user_id: str, product_id: str, event_type: str,
+                event_id=None, session_id=None, source="api") -> EventResponse:
+    user_id, product_id = user_id.strip(), product_id.strip()
+    if not user_id or not product_id or (session_id is not None and not session_id.strip()):
+        raise HTTPException(422, "user_id, product_id and session_id must not be blank")
     svc = services.recommender
-    if svc is not None and not svc.has_item(product_id):
+    if not (svc.has_item(product_id) if svc is not None else product_id in _catalog_ids()):
         raise HTTPException(404, f"Product not found: {product_id}")
+    payload = {"user_id": user_id, "product_id": product_id, "event_type": event_type,
+               "session_id": session_id or "API-" + user_id, "source": source}
+    path = event_log.database_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
     try:
-        fs.record_event(user_id, product_id, event_type)
-        rewarded = event_type in CLICK_EVENTS and fs.pop_exploration_hit(user_id, product_id)
+        # Serialize duplicate retries, including Redis feedback delivery.
+        with FileLock(str(path) + ".lock", timeout=30):
+            record = event_log.reserve(payload, event_id)
+            rewarded = record["rewarded"]
+            if not record["delivered"]:
+                fs.record_event(user_id, product_id, event_type)
+                rewarded = event_type in CLICK_EVENTS and fs.pop_exploration_hit(user_id, product_id)
+                if rewarded and svc is not None:
+                    with services._lock:
+                        svc.record_feedback(product_id, True)
+                event_log.mark_delivered(record["event_id"], rewarded)
     except RedisError:
-        raise _redis_unavailable(f"Could not save {event_type} event")
-    if rewarded and svc is not None:
-        with services._lock:
-            svc.record_feedback(product_id, True)      # 탐색 상품 클릭 = 보상 1
-    return EventResponse(status="saved", action=event_type, exploration_reward=rewarded)
+        raise HTTPException(503, {"message": "Training log saved; Redis delivery pending. Retry the same event_id.",
+                                  "event_id": record["event_id"], "training_saved": True})
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except (OSError, sqlite3.Error, Timeout) as exc:
+        raise HTTPException(503, "Event storage unavailable; retry the same event_id") from exc
+    return EventResponse(status="saved", action=event_type, exploration_reward=rewarded,
+                         event_id=record["event_id"], training_saved=True)
 
 
 @app.post("/api/events", response_model=EventResponse)
 def save_event(request: EventRequest):
-    return _save_event(request.user_id, request.product_id, request.event_type)
+    return _save_event(request.user_id, request.product_id, request.event_type,
+                       request.event_id, request.session_id, request.source)
 
 
 @app.post("/api/events/view", response_model=EventResponse)

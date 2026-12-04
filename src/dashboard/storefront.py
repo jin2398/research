@@ -17,6 +17,7 @@ from typing import Any
 from PIL import Image, ImageOps
 from src.dashboard.catalog import image_for, load_products
 from src.dashboard.integration import load_search_reports, load_recommendation_metrics
+from src.dashboard.api_adapter import get_public_api_base
 
 
 def _img_data(path: Path) -> str:
@@ -107,6 +108,8 @@ def storefront_html(root: Path, *, embedded: bool = True) -> tuple[str, str]:
             raise ValueError('대시보드 지표 레이아웃이 변경되었습니다: ' + label)
 
     if embedded:
+        preview = preview.replace("const SEARCH_API='http://127.0.0.1:8000';",
+            'const SEARCH_API=' + json.dumps(get_public_api_base()).replace('<', '\\u003c') + ';')
         # Streamlit iframe sandbox blocks top navigation, but permits user-triggered popups.
         # Open native analysis pages in a new tab from the storefront sidebar.
         script = r"""<script>
@@ -119,6 +122,7 @@ def storefront_html(root: Path, *, embedded: bool = True) -> tuple[str, str]:
       event.preventDefault();
       const link=document.createElement('a');
       link.href='?page='+pair[1];
+       if(pair[1]==='recommendation') link.href+='&user_id='+encodeURIComponent(document.querySelector('#eventUserId').value.trim());
       link.target='_blank';
       link.rel='noopener noreferrer';
       document.body.appendChild(link);link.click();link.remove();

@@ -75,6 +75,9 @@ class EventRequest(BaseModel):
     user_id: str = Field(min_length=1, max_length=64)
     product_id: str = Field(min_length=1, max_length=64)
     event_type: Literal["view", "click", "cart", "purchase"] = "view"
+    event_id: str | None = Field(default=None, min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+    session_id: str | None = Field(default=None, min_length=1, max_length=128)
+    source: Literal["ui", "api", "simulator"] = "api"
 
 
 class ActionRequest(BaseModel):
@@ -86,6 +89,8 @@ class EventResponse(BaseModel):
     status: str
     action: str
     exploration_reward: bool = False
+    event_id: str | None = None
+    training_saved: bool = False
 
 
 class HistoryResponse(BaseModel):

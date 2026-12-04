@@ -75,6 +75,29 @@ const grid=document.querySelector('#productGrid');let currentMode='text';let cur
 function escapeHtml(s){return String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')}
 function score(p,q){const tokens=q.trim().toLowerCase().split(/\s+/).filter(Boolean);if(!tokens.length)return 1;const label=[p.name,p.category,p.color,p.style,...p.tags].join(' ').toLowerCase();return tokens.reduce((n,x)=>n+(label.includes(x)?1:0),0)}
 const SEARCH_API='http://127.0.0.1:8000';
+function newEventId(){return 'WEB'+Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');}
+const eventSession=newEventId();
+const eventPanel=document.createElement('div');
+eventPanel.className='upload-preview';
+eventPanel.innerHTML='<label for="eventUserId">사용자 ID</label><input id="eventUserId" maxlength="64" placeholder="예: U01825" style="min-width:0;flex:1;padding:10px"/><span id="eventNotice" role="status">관심 상품을 선택하면 다음 추천에 반영됩니다.</span>';
+document.querySelector('#productGrid').before(eventPanel);
+const pendingClicks=new Map();
+async function recordInterest(productId, button){
+  if(realResults===null) return;
+  const userId=document.querySelector('#eventUserId').value.trim();
+  const notice=document.querySelector('#eventNotice');
+  if(!userId){ notice.textContent='사용자 ID를 먼저 입력해 주세요.'; document.querySelector('#eventUserId').focus(); return; }
+  const key=JSON.stringify([userId,productId]);
+  if(!pendingClicks.has(key)) pendingClicks.set(key,newEventId());
+  button.disabled=true;
+  try{
+    await fetchSearchJson(SEARCH_API+'/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:userId,product_id:productId,event_type:'click',event_id:pendingClicks.get(key),session_id:eventSession,source:'ui'})},35000);
+    pendingClicks.delete(key);
+    notice.textContent='관심 상품을 기록했어요. 개인화 추천에서 같은 사용자 ID로 조회해 주세요.';
+  }catch(error){ notice.textContent='반영을 완료하지 못했어요. 같은 버튼으로 재시도해 주세요. '+error.message; }
+  finally{button.disabled=false;}
+}
+
 const PRODUCT_IMAGE_FALLBACK =
   'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" width="460" height="560" viewBox="0 0 460 560">' +
@@ -253,10 +276,11 @@ function render(){
   else if(realResults===null) list.sort((a,b)=>score(b,currentQuery)-score(a,currentQuery));
   const label=realResults!==null?'실제 검색 결과':'샘플 키워드 데모';
   document.querySelector('#resultStatus').textContent=`${label} · ${list.length}개 표시`;
-  grid.innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-photo"><img loading="lazy" src="${escapeHtml(productImageUrl(p.image_url))}" alt="${escapeHtml(p.name)}"/><span class="pill ${p.badge==='신상품'?'green':p.badge==='유사 스타일'?'purple':''}">${escapeHtml(p.badge||'검색')}</span><button class="heart" data-like="${escapeHtml(p.id)}" aria-pressed="${saved.has(p.id)}" aria-label="${escapeHtml(p.name)} ${saved.has(p.id)?'찜 해제':'찜하기'}" title="이 화면에서만 찜 목록 유지">${saved.has(p.id)?'♥':'♡'}</button></div><h4 title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h4><div class="price">${p.price==null?'가격 미제공':'₩ '+Number(p.price).toLocaleString('ko-KR')}</div><div class="rating">${realResults!==null?escapeHtml(p.category_small||p.category||'실제 검색 상품'):'<b>★</b> '+(p.rating==null?'평점 미제공':Number(p.rating).toFixed(1)+' · 시연')}</div></article>`).join(''):
+  grid.innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-photo"><img loading="lazy" src="${escapeHtml(productImageUrl(p.image_url))}" alt="${escapeHtml(p.name)}"/><span class="pill ${p.badge==='신상품'?'green':p.badge==='유사 스타일'?'purple':''}">${escapeHtml(p.badge||'검색')}</span><button class="heart" data-like="${escapeHtml(p.id)}" aria-pressed="${saved.has(p.id)}" aria-label="${escapeHtml(p.name)} ${saved.has(p.id)?'찜 해제':'찜하기'}" title="이 화면에서만 찜 목록 유지 · 추천 반영은 관심 상품 버튼">${saved.has(p.id)?'♥':'♡'}</button></div><h4 title="${escapeHtml(p.name)}">${escapeHtml(p.name)}</h4><div class="price">${p.price==null?'가격 미제공':'₩ '+Number(p.price).toLocaleString('ko-KR')}</div><div class="rating">${realResults!==null?escapeHtml(p.category_small||p.category||'실제 검색 상품'):'<b>★</b> '+(p.rating==null?'평점 미제공':Number(p.rating).toFixed(1)+' · 시연')}</div>${realResults!==null?`<button class="quiet-btn" data-interest="${escapeHtml(p.id)}" style="width:100%;margin-top:10px">이 상품에 관심 있어요</button>`:''}</article>`).join(''):
     '<div class="result-message"><strong>조건에 맞는 상품이 없어요</strong><p>카테고리를 바꾸거나 다른 검색어로 찾아보세요.</p><button class="quiet-btn" id="resetFilters">카테고리·정렬 초기화</button></div>';
   document.querySelector('#resetFilters')?.addEventListener('click',()=>{document.querySelector('#category').value='전체';document.querySelector('#sort').value='추천순';render();});
   grid.querySelectorAll('img').forEach(img=>img.addEventListener('error',()=>{img.src=PRODUCT_IMAGE_FALLBACK;},{once:true}));
+  grid.querySelectorAll('[data-interest]').forEach(b=>b.onclick=()=>recordInterest(b.dataset.interest,b));
   grid.querySelectorAll('[data-like]').forEach(b=>b.onclick=()=>{
     saved.has(b.dataset.like)?saved.delete(b.dataset.like):saved.add(b.dataset.like);
     const liked=saved.has(b.dataset.like); b.textContent=liked?'♥':'♡'; b.setAttribute('aria-pressed',String(liked));

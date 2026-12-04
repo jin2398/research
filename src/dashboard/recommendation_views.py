@@ -7,7 +7,8 @@ from urllib.parse import quote, urlsplit
 import streamlit as st
 import yaml
 
-from src.dashboard.api_adapter import get_api_base, recommendation_response
+from src.dashboard.api_adapter import get_public_api_base, recommendation_response, record_product_click
+from uuid import uuid4
 from src.dashboard.recommendation_catalog import enrich_recommendations
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -122,12 +123,12 @@ def _text(value):
     return escape(str(value if value is not None else ""), quote=True)
 
 
-def _product_grid(products, api_base):
+def _product_grid(products, api_base, start=0):
     """Display the received order; never recalculate scores or recommendations."""
     if urlsplit(api_base).scheme not in ("http", "https"):
         raise ValueError("Recommendation image API must use HTTP or HTTPS")
     cards = []
-    for index, product in enumerate(products):
+    for index, product in enumerate(products, start):
         product_id = str(product["product_id"])
         image_url = (
             f"{api_base.rstrip('/')}/api/search/images/"
@@ -190,7 +191,23 @@ def _render_results():
     st.html(f'<div class="rec-results-heading"><h2>추천 상품 {len(products)}개</h2>'
             '<span>추천 순서대로 모았어요</span></div>')
     if products:
-        st.html(_product_grid(products, saved["api_base"]))
+        st.html('<style>.rec-grid:has(> .rec-card:only-child){grid-template-columns:1fr}</style>')
+        session_id = st.session_state.setdefault('recommendation_event_session', 'WEB' + uuid4().hex)
+        for offset in range(0, len(products), 3):
+            columns = st.columns(3)
+            for index, product in enumerate(products[offset:offset + 3], offset):
+                with columns[index % 3]:
+                    st.html(_product_grid([product], saved['api_base'], start=index))
+                    key = 'interest_' + payload['user_id'] + '_' + product['product_id'] + '_' + str(index)
+                    if st.button('이 상품에 관심 있어요', key=key, use_container_width=True):
+                        pending = st.session_state.setdefault(key + '_pending', 'WEB' + uuid4().hex)
+                        try:
+                            record_product_click(payload['user_id'], product['product_id'], pending, session_id)
+                        except ValueError as exc:
+                            st.warning(str(exc))
+                        else:
+                            st.session_state.pop(key + '_pending', None)
+                            st.success('관심 상품을 기록했어요. 추천 불러오기를 누르면 반영된 세션으로 조회합니다.')
         st.caption("상품 이미지가 준비되지 않은 경우 대체 이미지가 표시됩니다. 시뮬레이션 가격은 실제 판매 가격이 아닙니다.")
     else:
         st.info("API가 정상 응답했지만 추천 상품이 없습니다.")
@@ -209,7 +226,7 @@ def render_recommendations():
         with st.form("recommendation_form"):
             left, right = st.columns([4, 1])
             with left:
-                user_id = st.text_input("사용자 ID", placeholder="예: U01825", max_chars=64,
+                user_id = st.text_input("사용자 ID", value=str(st.query_params.get('user_id', ''))[:64], placeholder="예: U01825", max_chars=64,
                                         help="기존 사용자 ID 또는 신규 사용자용 테스트 ID를 입력하세요.")
             with right:
                 count = st.number_input("추천 개수", min_value=1, max_value=20, value=3, step=1)
@@ -226,7 +243,7 @@ def render_recommendations():
                 st.session_state[RESULT_KEY] = {
                     "payload": payload,
                     "products": products,
-                    "api_base": get_api_base(),
+                    "api_base": get_public_api_base(),
                     "checked_at": datetime.now().astimezone().isoformat(timespec="seconds"),
                 }
             except (ValueError, OSError, KeyError, TypeError, yaml.YAMLError) as exc:

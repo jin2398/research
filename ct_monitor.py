@@ -40,6 +40,9 @@ def count_log_rows(path: Path) -> int:
 
 def read_hit_rate(path: Path) -> Optional[float]:
     """Accept verified external recommendation metrics, never fabricate scores."""
+    from src.serving.model_release import active_metrics
+    if path.resolve() == load_ct_paths()["metrics_path"]:
+        path = active_metrics(Path(__file__).resolve().parent) or path
     if not path.is_file():
         return None
     data = json.loads(path.read_text(encoding="utf-8-sig"))
