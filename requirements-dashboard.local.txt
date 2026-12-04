@@ -5,3 +5,4 @@ numpy==2.5.4
 requests==2.34.2
 pillow==13.0.0
 PyYAML==6.0.4
+filelock>=3.16,<4

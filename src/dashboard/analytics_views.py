@@ -26,6 +26,7 @@ from ct_monitor import (  # noqa: E402
     read_state, read_hit_rate, monitor_once, assess_ct,
     HIT_RATE_THRESHOLD, NEW_LOGS_THRESHOLD,
 )
+from src.dashboard.log_timeseries import render_log_timeseries  # noqa: E402
 from src.dashboard.integration import (  # noqa: E402
     load_recommendation_metrics, load_search_reports, load_session_report,
     read_json, search_compare_rows,
@@ -150,6 +151,7 @@ def render_logs(search, session, rec):
             st.warning(msg)
     else:
         st.info("docs/split_report.json이 있으면 분할 리포트를 보여줍니다.")
+    render_log_timeseries()
 
 
 
@@ -269,7 +271,8 @@ def render_ct(search, session, rec):
             return
 
         st.caption(f"감시 로그: {logs_path}")
-        st.caption(f"추천 지표: {metrics_path}")
+        from src.serving.model_release import active_metrics
+        st.caption(f"추천 지표: {active_metrics(ROOT) or metrics_path}")
         st.caption(f"CT 상태: {state_path}")
         st.caption("파일은 자동으로 검증된 실험 결과가 아닙니다. 실제 모델 담당자의 평가 데이터인지 출처를 확인하세요.")
         try:
@@ -287,6 +290,15 @@ def render_ct(search, session, rec):
         a.metric("CT 기록 버전", state.get("model_version", "v1.0"))
         b.metric("CT 기준점 이후 신규 로그", f"{state.get('new_logs_since_training', 0):,}건" if state["baseline_initialized"] else "기준 미등록")
         c.metric("재학습 필요", "대상" if state.get("training_due") else "대기")
+        from src.serving.model_release import read_json as read_release, release_dir
+        active = read_release(release_dir(ROOT) / 'active.json')
+        deployment = read_release(release_dir(ROOT) / 'status.json')
+        if active:
+            st.info(f"서비스 반영 완료: {active['model_version']} · 실행 {active['run_id']}")
+        else:
+            st.caption('현재 서비스는 기본 모델입니다. CT 기록 버전과 서비스 반영 상태는 별개입니다.')
+        if deployment and deployment.get('status') == 'failed':
+            st.warning('새 모델 반영 실패 · 기존 모델 유지: ' + deployment.get('error', ''))
         if state["baseline_initialized"]:
             progress = state.get("new_logs_since_training", 0) / NEW_LOGS_THRESHOLD
             st.progress(min(max(progress, 0.0), 1.0),

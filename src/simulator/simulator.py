@@ -14,7 +14,7 @@ import csv
 import random
 import time
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -114,7 +114,7 @@ class ApiClient:
 
     def event(self, user_id: str, product_id: str, event_type: str) -> None:
         self._call("POST", "/api/events", json={"user_id": user_id, "product_id": product_id,
-                                                "event_type": event_type})
+                                                "event_type": event_type, "source": "simulator"})
 
 
 # ------------------------------------------------------------------ 시뮬레이터
@@ -163,7 +163,7 @@ class Simulator:
         self.events += 1
         self.counts[event_type] = self.counts.get(event_type, 0) + 1
         row = {"event_id": f"SIM{int(time.time() * 1000)}{self.events:08d}",
-               "timestamp": datetime.now().isoformat(timespec="seconds"),
+               "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S"),
                "user_id": user.user_id, "session_id": session_id, "event_type": event_type,
                "product_id": product_id, "query_product_id": "", "search_query": search_query,
                "persona": user.persona.name, "preferred_category": user.preferred,

@@ -47,7 +47,9 @@ def load_recommendation_metrics(root: Path) -> dict[str, float] | None:
     Expected JSON keys: recall_at_300, auc, hit_rate_at_50, ndcg_at_50, coverage.
     Missing keys remain unknown and are not defaulted to demo numbers.
     """
-    data = read_json(root, "data/recommendation_metrics.json")
+    from src.serving.model_release import active_metrics
+    path = active_metrics(root)
+    data = read_json(root, str(path) if path else "data/recommendation_metrics.json")
     if data is None:
         return None
     output = {}

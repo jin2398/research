@@ -1,5 +1,6 @@
 # Python
 .venv/
+.venv-check/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -30,10 +31,18 @@ artifacts/search/clip_hnsw_full/products.index
 
 # CT 실행 산출물 (로컬 재생성, 대용량)
 artifacts/ct_manual_runs/
+artifacts/ct_runs/
 artifacts/ct_prepare_checks/
 data/ct_training_logs.csv
 work/
 *.bak
+# Runtime event journal and CT deployment pointers (local to each installation).
+data/api_events.sqlite3*
+data/api_events.sqlite3.lock
+artifacts/ct_deployment/
+
+# 시연용 상품 썸네일 (scripts/make_thumbnails.py 로 생성, 약 1~1.5GB)
+data/product_images/
 
 # Local search evaluation inputs, checkpoints, and machine-specific settings
 /search.local.bat
