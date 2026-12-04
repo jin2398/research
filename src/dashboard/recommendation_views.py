@@ -19,6 +19,9 @@ REASONS = {
     "popular": "인기 상품 기반",
     "mab_exploration": "새로운 상품 탐색",
     "new_arrival": "신상품 노출",
+    "trending": "최근 인기 급상승",
+    "session_interest": "최근 관심사 기반",
+    "diversity_fill": "다양한 카테고리 추천",
 }
 
 STYLE = """
