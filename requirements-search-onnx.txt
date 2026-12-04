@@ -1,0 +1,3 @@
+# Optional CPU vision inference and local export; existing torch backend remains supported.
+onnx==1.23.2
+onnxruntime==1.32.0

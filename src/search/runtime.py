@@ -61,8 +61,12 @@ class TextSearchRuntime:
         allowed = self.conditions.matching(plan)
         if not allowed:
             return []
-        text = self.engine.encoder.encode_texts([plan.semantic_text])
-        photo = self.engine.encoder.encode_images([image_path])
+        encoder = self.engine.encoder
+        if getattr(encoder, "overlap_image_auxiliary", False):
+            photo, text = encoder.encode_image_with(image_path, lambda: encoder.encode_texts([plan.semantic_text]))
+        else:
+            text = encoder.encode_texts([plan.semantic_text])
+            photo = encoder.encode_images([image_path])
         weight = self.engine.config.hybrid_text_weight
         vector = weight * text + (1-weight) * photo
         norm = float(np.linalg.norm(vector))

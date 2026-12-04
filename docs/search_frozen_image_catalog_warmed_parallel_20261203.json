@@ -1,0 +1,1557 @@
+{
+  "scope": "Same probe photos after catalog warm-up, with the primary CLIP pixel cache enabled and fresh FashionCLIP and FashionSigLIP query inference",
+  "cases": {
+    "image_720px": {
+      "requests": 20,
+      "http_p95_ms": 258.989,
+      "above_200_ms": 3,
+      "stages_p95_ms": {
+        "clip_and_color_ms": 10.228,
+        "fashionclip_ranking_ms": 158.871,
+        "lora_and_caption_ms": 29.279,
+        "siglip_and_texture_ms": 28.256
+      },
+      "samples": [
+        {
+          "photo": "0825509001",
+          "bytes": 26555,
+          "http_ms": 418.4627000358887,
+          "latency_ms": 408.442,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0680396002",
+            "0713997077",
+            "0649551008",
+            "0776887003",
+            "0624050003",
+            "0669901001",
+            "0624632001",
+            "0784905001",
+            "0671936001",
+            "0607552002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 39.884,
+            "fashionclip_ranking_ms": 318.347,
+            "lora_and_caption_ms": 29.279,
+            "siglip_and_texture_ms": 17.749
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 8.667,
+            "fashionclip_inference_ms": 138.965,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 11,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.051,
+            "lora_tail_inference_ms": 8.666,
+            "siglip_upload_wait_ms": 0.014,
+            "siglip_upload_preprocess_ms": 3.665,
+            "siglip_upload_inference_ms": 199.063,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0860751002",
+          "bytes": 55630,
+          "http_ms": 258.9894999982789,
+          "latency_ms": 256.562,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0795164002",
+            "0755609003",
+            "0852643004",
+            "0778447004",
+            "0685813037",
+            "0685813002",
+            "0691072001",
+            "0691072014",
+            "0783388002",
+            "0677899003"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.387,
+            "fashionclip_ranking_ms": 158.871,
+            "lora_and_caption_ms": 48.407,
+            "siglip_and_texture_ms": 34.502
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 12.531,
+            "fashionclip_inference_ms": 70.942,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.058,
+            "lora_tail_inference_ms": 31.407,
+            "siglip_upload_wait_ms": 0.014,
+            "siglip_upload_preprocess_ms": 3.175,
+            "siglip_upload_inference_ms": 97.588,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0698459001",
+          "bytes": 16298,
+          "http_ms": 185.6555999838747,
+          "latency_ms": 183.33,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0731159002",
+            "0762331005",
+            "0850879001",
+            "0684063001",
+            "0616763004",
+            "0752554003",
+            "0562299006",
+            "0521661001",
+            "0756687002",
+            "0783418002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 10.228,
+            "fashionclip_ranking_ms": 119.209,
+            "lora_and_caption_ms": 25.674,
+            "siglip_and_texture_ms": 23.399
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 11.48,
+            "fashionclip_inference_ms": 57.569,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 5,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.044,
+            "lora_tail_inference_ms": 8.199,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 6.149,
+            "siglip_upload_inference_ms": 97.178,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0705583002",
+          "bytes": 26215,
+          "http_ms": 179.1953999781981,
+          "latency_ms": 176.568,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0692468001",
+            "0793704001",
+            "0739348004",
+            "0812507004",
+            "0692467001",
+            "0816431003",
+            "0757811002",
+            "0735749002",
+            "0752312001",
+            "0917293004"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.736,
+            "fashionclip_ranking_ms": 117.926,
+            "lora_and_caption_ms": 25.007,
+            "siglip_and_texture_ms": 22.292
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 16.915,
+            "fashionclip_inference_ms": 54.724,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 12,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.041,
+            "lora_tail_inference_ms": 8.724,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 2.793,
+            "siglip_upload_inference_ms": 98.999,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0812911002",
+          "bytes": 32175,
+          "http_ms": 172.11379995569587,
+          "latency_ms": 169.954,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0811719002",
+            "0669862001",
+            "0861541001",
+            "0433444016",
+            "0895980002",
+            "0610776083",
+            "0856919004",
+            "0867841002",
+            "0688341002",
+            "0613457002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 6.493,
+            "fashionclip_ranking_ms": 111.251,
+            "lora_and_caption_ms": 23.839,
+            "siglip_and_texture_ms": 18.993
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 10.309,
+            "fashionclip_inference_ms": 56.001,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 6,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.044,
+            "lora_tail_inference_ms": 8.821,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 2.726,
+            "siglip_upload_inference_ms": 97.252,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0624828004",
+          "bytes": 32603,
+          "http_ms": 165.9545000293292,
+          "latency_ms": 163.696,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0888331001",
+            "0778745004",
+            "0824497001",
+            "0235732026",
+            "0821199002",
+            "0647426002",
+            "0605970004",
+            "0925124001",
+            "0649437001",
+            "0774503001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 9.287,
+            "fashionclip_ranking_ms": 108.305,
+            "lora_and_caption_ms": 24.95,
+            "siglip_and_texture_ms": 17.769
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 9.88,
+            "fashionclip_inference_ms": 57.865,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.052,
+            "lora_tail_inference_ms": 8.806,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 5.018,
+            "siglip_upload_inference_ms": 90.581,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0642883001",
+          "bytes": 72327,
+          "http_ms": 180.6318000308238,
+          "latency_ms": 178.406,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0868956001",
+            "0584895005",
+            "0483373007",
+            "0761278003",
+            "0648256003",
+            "0877268004",
+            "0619451003",
+            "0760850001",
+            "0637457001",
+            "0607610001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 6.944,
+            "fashionclip_ranking_ms": 116.529,
+            "lora_and_caption_ms": 23.109,
+            "siglip_and_texture_ms": 27.461
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 10.245,
+            "fashionclip_inference_ms": 62.575,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 5,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.039,
+            "lora_tail_inference_ms": 9.001,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 3.018,
+            "siglip_upload_inference_ms": 98.216,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0820471001",
+          "bytes": 21942,
+          "http_ms": 175.65929994452745,
+          "latency_ms": 173.535,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0713958001",
+            "0663358001",
+            "0630304002",
+            "0895572001",
+            "0673999001",
+            "0690470001",
+            "0777055001",
+            "0663358003",
+            "0802078004",
+            "0802078001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.069,
+            "fashionclip_ranking_ms": 121.119,
+            "lora_and_caption_ms": 23.138,
+            "siglip_and_texture_ms": 19.045
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 12.766,
+            "fashionclip_inference_ms": 64.65,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 5,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.039,
+            "lora_tail_inference_ms": 8.651,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 4.133,
+            "siglip_upload_inference_ms": 96.552,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0680127002",
+          "bytes": 36241,
+          "http_ms": 173.06270002154633,
+          "latency_ms": 171.091,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0421387041",
+            "0569099001",
+            "0653706033",
+            "0653706024",
+            "0783335018",
+            "0421387025",
+            "0859205002",
+            "0598665010",
+            "0598807001",
+            "0685816008"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.646,
+            "fashionclip_ranking_ms": 119.11,
+            "lora_and_caption_ms": 22.257,
+            "siglip_and_texture_ms": 18.782
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 10.265,
+            "fashionclip_inference_ms": 58.681,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 6,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.048,
+            "lora_tail_inference_ms": 7.785,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 3.169,
+            "siglip_upload_inference_ms": 99.533,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0217207047",
+          "bytes": 44067,
+          "http_ms": 173.8117000204511,
+          "latency_ms": 171.472,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0741263001",
+            "0269342027",
+            "0548603009",
+            "0449570020",
+            "0782682001",
+            "0717490005",
+            "0782616015",
+            "0653706017",
+            "0546519011",
+            "0637895001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.681,
+            "fashionclip_ranking_ms": 112.155,
+            "lora_and_caption_ms": 23.823,
+            "siglip_and_texture_ms": 23.691
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 9.58,
+            "fashionclip_inference_ms": 55.41,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.041,
+            "lora_tail_inference_ms": 8.359,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 3.235,
+            "siglip_upload_inference_ms": 98.295,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0657134001",
+          "bytes": 47037,
+          "http_ms": 166.11360001843423,
+          "latency_ms": 164.114,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0292551012",
+            "0733001001",
+            "0656534001",
+            "0408649008",
+            "0408647007",
+            "0524529002",
+            "0490473018",
+            "0520427010",
+            "0408575003",
+            "0522725018"
+          ],
+          "stages": {
+            "clip_and_color_ms": 8.306,
+            "fashionclip_ranking_ms": 110.066,
+            "lora_and_caption_ms": 26.153,
+            "siglip_and_texture_ms": 16.269
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 12.171,
+            "fashionclip_inference_ms": 54.685,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 8,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.046,
+            "lora_tail_inference_ms": 7.859,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 4.211,
+            "siglip_upload_inference_ms": 100.873,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0724240002",
+          "bytes": 29346,
+          "http_ms": 176.7779000219889,
+          "latency_ms": 174.829,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0539844007",
+            "0782814001",
+            "0578816007",
+            "0579838004",
+            "0538358018",
+            "0761204008",
+            "0710312002",
+            "0900859001",
+            "0569355001",
+            "0665851005"
+          ],
+          "stages": {
+            "clip_and_color_ms": 6.894,
+            "fashionclip_ranking_ms": 122.913,
+            "lora_and_caption_ms": 21.468,
+            "siglip_and_texture_ms": 20.118
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 15.367,
+            "fashionclip_inference_ms": 56.388,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 2,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.04,
+            "lora_tail_inference_ms": 7.243,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 2.975,
+            "siglip_upload_inference_ms": 102.699,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0738686001",
+          "bytes": 36326,
+          "http_ms": 178.13850002130494,
+          "latency_ms": 176.185,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0720750001",
+            "0657476007",
+            "0590961005",
+            "0554772041",
+            "0449570050",
+            "0605979001",
+            "0681815001",
+            "0681815003",
+            "0738070001",
+            "0789425002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.063,
+            "fashionclip_ranking_ms": 118.587,
+            "lora_and_caption_ms": 24.314,
+            "siglip_and_texture_ms": 22.729
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 14.111,
+            "fashionclip_inference_ms": 53.545,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 8,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.042,
+            "lora_tail_inference_ms": 8.335,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 2.989,
+            "siglip_upload_inference_ms": 98.754,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0737285005",
+          "bytes": 75521,
+          "http_ms": 189.7398000000976,
+          "latency_ms": 187.659,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0871377002",
+            "0587782004",
+            "0607610001",
+            "0737098004",
+            "0618119002",
+            "0612064003",
+            "0850824001",
+            "0849938001",
+            "0864231003",
+            "0868879003"
+          ],
+          "stages": {
+            "clip_and_color_ms": 6.822,
+            "fashionclip_ranking_ms": 119.673,
+            "lora_and_caption_ms": 28.932,
+            "siglip_and_texture_ms": 28.256
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 10.238,
+            "fashionclip_inference_ms": 59.412,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.055,
+            "lora_tail_inference_ms": 8.071,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 2.894,
+            "siglip_upload_inference_ms": 105.625,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0759964001",
+          "bytes": 33399,
+          "http_ms": 188.6235999991186,
+          "latency_ms": 186.373,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0868134004",
+            "0504658004",
+            "0635136002",
+            "0641843003",
+            "0635164003",
+            "0513512002",
+            "0699621001",
+            "0762173001",
+            "0661735001",
+            "0601281001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 9.793,
+            "fashionclip_ranking_ms": 122.91,
+            "lora_and_caption_ms": 26.102,
+            "siglip_and_texture_ms": 23.501
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 11.485,
+            "fashionclip_inference_ms": 55.713,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 5,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.047,
+            "lora_tail_inference_ms": 8.498,
+            "siglip_upload_wait_ms": 0.013,
+            "siglip_upload_preprocess_ms": 5.15,
+            "siglip_upload_inference_ms": 108.215,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0910042003",
+          "bytes": 22452,
+          "http_ms": 184.97410003328696,
+          "latency_ms": 182.685,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0593184010",
+            "0827625002",
+            "0860761002",
+            "0946748004",
+            "0771759004",
+            "0771759007",
+            "0818024003",
+            "0794792002",
+            "0904230004",
+            "0609722001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 10.108,
+            "fashionclip_ranking_ms": 116.197,
+            "lora_and_caption_ms": 27.186,
+            "siglip_and_texture_ms": 24.404
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 13.329,
+            "fashionclip_inference_ms": 54.229,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 2,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.053,
+            "lora_tail_inference_ms": 9.044,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 3.304,
+            "siglip_upload_inference_ms": 102.858,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0645275002",
+          "bytes": 39081,
+          "http_ms": 201.48320001317188,
+          "latency_ms": 199.373,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0708561002",
+            "0725204002",
+            "0691834002",
+            "0709667001",
+            "0817280002",
+            "0679494018",
+            "0831153002",
+            "0874754004",
+            "0572325001",
+            "0693243005"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.329,
+            "fashionclip_ranking_ms": 144.819,
+            "lora_and_caption_ms": 24.37,
+            "siglip_and_texture_ms": 19.304
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 12.787,
+            "fashionclip_inference_ms": 59.085,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 8,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.056,
+            "lora_tail_inference_ms": 7.79,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 4.295,
+            "siglip_upload_inference_ms": 108.063,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0581568005",
+          "bytes": 44292,
+          "http_ms": 186.24670000281185,
+          "latency_ms": 183.738,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0606395003",
+            "0550888008",
+            "0667992001",
+            "0219075023",
+            "0863967002",
+            "0903210002",
+            "0790904003",
+            "0769008003",
+            "0606395030",
+            "0861167001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 8.348,
+            "fashionclip_ranking_ms": 119.645,
+            "lora_and_caption_ms": 26.879,
+            "siglip_and_texture_ms": 24.46
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 10.531,
+            "fashionclip_inference_ms": 58.76,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 10,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.048,
+            "lora_tail_inference_ms": 8.524,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 3.305,
+            "siglip_upload_inference_ms": 98.28,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0898650001",
+          "bytes": 43605,
+          "http_ms": 182.00640002032742,
+          "latency_ms": 179.948,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0859105010",
+            "0564314021",
+            "0767577038",
+            "0564312024",
+            "0661300001",
+            "0652356072",
+            "0767577024",
+            "0859105009",
+            "0652356082",
+            "0652356027"
+          ],
+          "stages": {
+            "clip_and_color_ms": 8.751,
+            "fashionclip_ranking_ms": 121.31,
+            "lora_and_caption_ms": 29.129,
+            "siglip_and_texture_ms": 17.381
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 11.154,
+            "fashionclip_inference_ms": 61.331,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 3,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.045,
+            "lora_tail_inference_ms": 12.834,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 3.548,
+            "siglip_upload_inference_ms": 98.968,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0757700002",
+          "bytes": 46350,
+          "http_ms": 193.09310003882274,
+          "latency_ms": 189.49,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0628974005",
+            "0501820045",
+            "0786844002",
+            "0684673004",
+            "0795885003",
+            "0645065014",
+            "0789808003",
+            "0688605004",
+            "0677899002",
+            "0378447043"
+          ],
+          "stages": {
+            "clip_and_color_ms": 7.998,
+            "fashionclip_ranking_ms": 124.142,
+            "lora_and_caption_ms": 26.049,
+            "siglip_and_texture_ms": 26.796
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 12.837,
+            "fashionclip_inference_ms": 57.775,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 9,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.051,
+            "lora_tail_inference_ms": 8.068,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 3.413,
+            "siglip_upload_inference_ms": 112.141,
+            "siglip_catalog_cache_misses": 0
+          }
+        }
+      ],
+      "exact_matches": 20,
+      "new_product_reads": 0,
+      "new_catalog_siglip_vectors": 0
+    },
+    "image_3000px": {
+      "requests": 20,
+      "http_p95_ms": 437.334,
+      "above_200_ms": 20,
+      "stages_p95_ms": {
+        "clip_and_color_ms": 66.769,
+        "fashionclip_ranking_ms": 219.062,
+        "lora_and_caption_ms": 25.92,
+        "siglip_and_texture_ms": 128.923
+      },
+      "samples": [
+        {
+          "photo": "0825509001",
+          "bytes": 372480,
+          "http_ms": 317.9522999562323,
+          "latency_ms": 315.374,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0680396002",
+            "0776887003",
+            "0858671003",
+            "0649551008",
+            "0624050003",
+            "0669901001",
+            "0624632001",
+            "0784905001",
+            "0671936001",
+            "0607552002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 50.178,
+            "fashionclip_ranking_ms": 206.536,
+            "lora_and_caption_ms": 22.319,
+            "siglip_and_texture_ms": 10.832
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 95.082,
+            "fashionclip_inference_ms": 43.963,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 10,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.097,
+            "lora_tail_inference_ms": 7.535,
+            "siglip_upload_wait_ms": 0.008,
+            "siglip_upload_preprocess_ms": 40.896,
+            "siglip_upload_inference_ms": 101.358,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0860751002",
+          "bytes": 1119077,
+          "http_ms": 333.55300000403076,
+          "latency_ms": 329.826,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0795164002",
+            "0755609003",
+            "0786245002",
+            "0852643004",
+            "0778447004",
+            "0691072014",
+            "0685813002",
+            "0907846002",
+            "0783388002",
+            "0677899003"
+          ],
+          "stages": {
+            "clip_and_color_ms": 48.659,
+            "fashionclip_ranking_ms": 205.674,
+            "lora_and_caption_ms": 19.753,
+            "siglip_and_texture_ms": 17.876
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 97.579,
+            "fashionclip_inference_ms": 45.598,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 3,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.039,
+            "lora_tail_inference_ms": 5.226,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 36.735,
+            "siglip_upload_inference_ms": 100.153,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0698459001",
+          "bytes": 235656,
+          "http_ms": 309.9919999949634,
+          "latency_ms": 307.829,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0731159002",
+            "0762331005",
+            "0684063001",
+            "0850879001",
+            "0616763004",
+            "0752554003",
+            "0562299006",
+            "0783418002",
+            "0780887001",
+            "0710695004"
+          ],
+          "stages": {
+            "clip_and_color_ms": 49.545,
+            "fashionclip_ranking_ms": 191.998,
+            "lora_and_caption_ms": 24.758,
+            "siglip_and_texture_ms": 14.921
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 85.296,
+            "fashionclip_inference_ms": 43.994,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 3,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.044,
+            "lora_tail_inference_ms": 12.408,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 38.135,
+            "siglip_upload_inference_ms": 91.76,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0705583002",
+          "bytes": 412062,
+          "http_ms": 327.75989995570853,
+          "latency_ms": 325.631,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0692468001",
+            "0739348004",
+            "0793704001",
+            "0692467001",
+            "0646152002",
+            "0659132001",
+            "0757811002",
+            "0763275002",
+            "0812507004",
+            "0609483011"
+          ],
+          "stages": {
+            "clip_and_color_ms": 52.627,
+            "fashionclip_ranking_ms": 202.555,
+            "lora_and_caption_ms": 23.291,
+            "siglip_and_texture_ms": 18.851
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 94.41,
+            "fashionclip_inference_ms": 41.915,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 11,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.041,
+            "lora_tail_inference_ms": 7.473,
+            "siglip_upload_wait_ms": 0.008,
+            "siglip_upload_preprocess_ms": 40.31,
+            "siglip_upload_inference_ms": 100.789,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0812911002",
+          "bytes": 475831,
+          "http_ms": 321.376700012479,
+          "latency_ms": 319.24,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0811719002",
+            "0433444016",
+            "0669862001",
+            "0594350003",
+            "0861541001",
+            "0895980002",
+            "0856919004",
+            "0867841002",
+            "0688341002",
+            "0613457002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 52.554,
+            "fashionclip_ranking_ms": 196.201,
+            "lora_and_caption_ms": 21.449,
+            "siglip_and_texture_ms": 17.849
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 81.902,
+            "fashionclip_inference_ms": 44.533,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.045,
+            "lora_tail_inference_ms": 5.157,
+            "siglip_upload_wait_ms": 0.01,
+            "siglip_upload_preprocess_ms": 42.982,
+            "siglip_upload_inference_ms": 103.749,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0624828004",
+          "bytes": 508894,
+          "http_ms": 437.33360001351684,
+          "latency_ms": 435.081,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0888331001",
+            "0824497001",
+            "0778745004",
+            "0605970008",
+            "0235732026",
+            "0737610004",
+            "0821199002",
+            "0655271001",
+            "0647426002",
+            "0774503001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 60.765,
+            "fashionclip_ranking_ms": 202.022,
+            "lora_and_caption_ms": 16.104,
+            "siglip_and_texture_ms": 128.923
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 94.718,
+            "fashionclip_inference_ms": 45.267,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 5,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.039,
+            "lora_tail_inference_ms": 4.843,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 40.815,
+            "siglip_upload_inference_ms": 98.72,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0642883001",
+          "bytes": 1017637,
+          "http_ms": 324.18400002643466,
+          "latency_ms": 322.332,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0619451003",
+            "0483373007",
+            "0584895005",
+            "0730122001",
+            "0868956001",
+            "0877268004",
+            "0628930001",
+            "0648256003",
+            "0701851002",
+            "0607610001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 43.793,
+            "fashionclip_ranking_ms": 203.601,
+            "lora_and_caption_ms": 22.392,
+            "siglip_and_texture_ms": 21.953
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 93.029,
+            "fashionclip_inference_ms": 43.614,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.037,
+            "lora_tail_inference_ms": 7.814,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 31.432,
+            "siglip_upload_inference_ms": 101.693,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0820471001",
+          "bytes": 364181,
+          "http_ms": 342.3255999805406,
+          "latency_ms": 339.952,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0663358001",
+            "0713958001",
+            "0630304002",
+            "0690470001",
+            "0777055001",
+            "0895572001",
+            "0673999001",
+            "0663358003",
+            "0802078004",
+            "0718936005"
+          ],
+          "stages": {
+            "clip_and_color_ms": 66.769,
+            "fashionclip_ranking_ms": 199.492,
+            "lora_and_caption_ms": 23.008,
+            "siglip_and_texture_ms": 22.447
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 85.062,
+            "fashionclip_inference_ms": 43.959,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 8,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.038,
+            "lora_tail_inference_ms": 8.748,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 36.876,
+            "siglip_upload_inference_ms": 101.697,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0680127002",
+          "bytes": 627731,
+          "http_ms": 348.9154999842867,
+          "latency_ms": 346.817,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0653706018",
+            "0569099001",
+            "0653706033",
+            "0653706024",
+            "0783335018",
+            "0421387025",
+            "0859205002",
+            "0598665010",
+            "0598807001",
+            "0685816008"
+          ],
+          "stages": {
+            "clip_and_color_ms": 68.315,
+            "fashionclip_ranking_ms": 205.251,
+            "lora_and_caption_ms": 22.412,
+            "siglip_and_texture_ms": 18.308
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 94.632,
+            "fashionclip_inference_ms": 41.808,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 6,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.053,
+            "lora_tail_inference_ms": 8.133,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 36.278,
+            "siglip_upload_inference_ms": 108.734,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0217207047",
+          "bytes": 496661,
+          "http_ms": 340.4085999936797,
+          "latency_ms": 338.098,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0741263001",
+            "0269342027",
+            "0711957001",
+            "0548603009",
+            "0546519011",
+            "0671777042",
+            "0717490005",
+            "0782616015",
+            "0637895001",
+            "0679849007"
+          ],
+          "stages": {
+            "clip_and_color_ms": 66.563,
+            "fashionclip_ranking_ms": 200.509,
+            "lora_and_caption_ms": 20.165,
+            "siglip_and_texture_ms": 20.995
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 89.273,
+            "fashionclip_inference_ms": 44.609,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.037,
+            "lora_tail_inference_ms": 6.72,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 43.637,
+            "siglip_upload_inference_ms": 96.676,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0657134001",
+          "bytes": 551211,
+          "http_ms": 326.0172000154853,
+          "latency_ms": 323.795,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0292551012",
+            "0733001001",
+            "0656534001",
+            "0408649008",
+            "0524529002",
+            "0408647007",
+            "0408575003",
+            "0490473018",
+            "0520427010",
+            "0522725018"
+          ],
+          "stages": {
+            "clip_and_color_ms": 53.661,
+            "fashionclip_ranking_ms": 204.66,
+            "lora_and_caption_ms": 20.622,
+            "siglip_and_texture_ms": 12.588
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 91.202,
+            "fashionclip_inference_ms": 42.887,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 7,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.044,
+            "lora_tail_inference_ms": 7.657,
+            "siglip_upload_wait_ms": 0.008,
+            "siglip_upload_preprocess_ms": 42.888,
+            "siglip_upload_inference_ms": 99.447,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0724240002",
+          "bytes": 419426,
+          "http_ms": 340.73200001148507,
+          "latency_ms": 338.812,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0539844007",
+            "0743719001",
+            "0578816007",
+            "0579838004",
+            "0538358018",
+            "0761204008",
+            "0710312002",
+            "0893663002",
+            "0900859001",
+            "0665851005"
+          ],
+          "stages": {
+            "clip_and_color_ms": 57.955,
+            "fashionclip_ranking_ms": 208.145,
+            "lora_and_caption_ms": 23.709,
+            "siglip_and_texture_ms": 20.03
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 84.642,
+            "fashionclip_inference_ms": 53.995,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 1,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.073,
+            "lora_tail_inference_ms": 8.507,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 48.495,
+            "siglip_upload_inference_ms": 98.29,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0738686001",
+          "bytes": 692335,
+          "http_ms": 464.719400042668,
+          "latency_ms": 462.536,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0720750001",
+            "0657476007",
+            "0744673001",
+            "0449570050",
+            "0573282004",
+            "0605979001",
+            "0681815003",
+            "0681815001",
+            "0738070001",
+            "0789425002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 63.715,
+            "fashionclip_ranking_ms": 209.522,
+            "lora_and_caption_ms": 21.319,
+            "siglip_and_texture_ms": 133.197
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 93.039,
+            "fashionclip_inference_ms": 43.528,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 7,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.053,
+            "lora_tail_inference_ms": 7.102,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 45.513,
+            "siglip_upload_inference_ms": 104.679,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0737285005",
+          "bytes": 951922,
+          "http_ms": 352.79040003661066,
+          "latency_ms": 350.393,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0871377002",
+            "0587782004",
+            "0868879003",
+            "0607610001",
+            "0737098004",
+            "0612064003",
+            "0850824001",
+            "0681246004",
+            "0864231003",
+            "0618119002"
+          ],
+          "stages": {
+            "clip_and_color_ms": 50.099,
+            "fashionclip_ranking_ms": 206.447,
+            "lora_and_caption_ms": 19.673,
+            "siglip_and_texture_ms": 27.734
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 98.622,
+            "fashionclip_inference_ms": 43.512,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.051,
+            "lora_tail_inference_ms": 5.493,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 37.348,
+            "siglip_upload_inference_ms": 104.022,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0759964001",
+          "bytes": 603415,
+          "http_ms": 329.41109995590523,
+          "latency_ms": 327.509,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0635136002",
+            "0504658004",
+            "0868134004",
+            "0513512002",
+            "0699621001",
+            "0641843003",
+            "0762173001",
+            "0661735001",
+            "0635164003",
+            "0601281001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 51.104,
+            "fashionclip_ranking_ms": 203.201,
+            "lora_and_caption_ms": 24.041,
+            "siglip_and_texture_ms": 19.427
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 90.269,
+            "fashionclip_inference_ms": 45.012,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 5,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.047,
+            "lora_tail_inference_ms": 7.444,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 37.874,
+            "siglip_upload_inference_ms": 99.685,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0910042003",
+          "bytes": 462270,
+          "http_ms": 348.6776999779977,
+          "latency_ms": 346.258,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0593184010",
+            "0903276002",
+            "0860761002",
+            "0771759004",
+            "0818024003",
+            "0946748004",
+            "0771759007",
+            "0678942055",
+            "0880729001",
+            "0609722001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 52.049,
+            "fashionclip_ranking_ms": 219.062,
+            "lora_and_caption_ms": 25.92,
+            "siglip_and_texture_ms": 19.53
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 103.762,
+            "fashionclip_inference_ms": 46.129,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 4,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.051,
+            "lora_tail_inference_ms": 11.293,
+            "siglip_upload_wait_ms": 0.01,
+            "siglip_upload_preprocess_ms": 40.315,
+            "siglip_upload_inference_ms": 111.939,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0645275002",
+          "bytes": 694258,
+          "http_ms": 339.07230000477284,
+          "latency_ms": 325.887,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0708561002",
+            "0725204002",
+            "0817280002",
+            "0691834002",
+            "0709667001",
+            "0610747006",
+            "0679494018",
+            "0874754004",
+            "0693243005",
+            "0572325001"
+          ],
+          "stages": {
+            "clip_and_color_ms": 51.916,
+            "fashionclip_ranking_ms": 200.658,
+            "lora_and_caption_ms": 22.704,
+            "siglip_and_texture_ms": 17.73
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 89.044,
+            "fashionclip_inference_ms": 46.201,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 6,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.044,
+            "lora_tail_inference_ms": 8.047,
+            "siglip_upload_wait_ms": 0.01,
+            "siglip_upload_preprocess_ms": 36.452,
+            "siglip_upload_inference_ms": 98.378,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0581568005",
+          "bytes": 717570,
+          "http_ms": 347.45360002852976,
+          "latency_ms": 345.562,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0606395003",
+            "0550888008",
+            "0219075023",
+            "0667992001",
+            "0863967002",
+            "0790904003",
+            "0903210002",
+            "0861167001",
+            "0716947002",
+            "0660401004"
+          ],
+          "stages": {
+            "clip_and_color_ms": 53.308,
+            "fashionclip_ranking_ms": 216.001,
+            "lora_and_caption_ms": 23.972,
+            "siglip_and_texture_ms": 19.586
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 105.806,
+            "fashionclip_inference_ms": 42.325,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 8,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.04,
+            "lora_tail_inference_ms": 7.858,
+            "siglip_upload_wait_ms": 0.012,
+            "siglip_upload_preprocess_ms": 41.108,
+            "siglip_upload_inference_ms": 110.155,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0898650001",
+          "bytes": 642286,
+          "http_ms": 350.29089997988194,
+          "latency_ms": 348.138,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0661300001",
+            "0564314021",
+            "0767577038",
+            "0793506014",
+            "0685604034",
+            "0793506015",
+            "0767577024",
+            "0564310018",
+            "0652356082",
+            "0652356027"
+          ],
+          "stages": {
+            "clip_and_color_ms": 53.356,
+            "fashionclip_ranking_ms": 222.89,
+            "lora_and_caption_ms": 20.961,
+            "siglip_and_texture_ms": 15.821
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 103.032,
+            "fashionclip_inference_ms": 44.088,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 2,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.066,
+            "lora_tail_inference_ms": 8.349,
+            "siglip_upload_wait_ms": 0.009,
+            "siglip_upload_preprocess_ms": 35.752,
+            "siglip_upload_inference_ms": 109.859,
+            "siglip_catalog_cache_misses": 0
+          }
+        },
+        {
+          "photo": "0757700002",
+          "bytes": 821581,
+          "http_ms": 344.9380000238307,
+          "latency_ms": 342.249,
+          "method": "clip_image_frozen_reference_staging",
+          "product_ids": [
+            "0628974005",
+            "0700093001",
+            "0786844002",
+            "0688605004",
+            "0789808003",
+            "0645065014",
+            "0684673004",
+            "0501820045",
+            "0690565001",
+            "0611032006"
+          ],
+          "stages": {
+            "clip_and_color_ms": 57.579,
+            "fashionclip_ranking_ms": 196.48,
+            "lora_and_caption_ms": 29.017,
+            "siglip_and_texture_ms": 20.793
+          },
+          "work": {
+            "fashionclip_catalog_cache_misses": 0,
+            "fashionclip_preprocess_ms": 89.702,
+            "fashionclip_inference_ms": 40.379,
+            "lora_catalog_cache_misses": 0,
+            "lora_precomputed_catalog_hits": 8,
+            "lora_catalog_state_lookup_and_encoding_ms": 0.043,
+            "lora_tail_inference_ms": 7.582,
+            "siglip_upload_wait_ms": 0.011,
+            "siglip_upload_preprocess_ms": 47.423,
+            "siglip_upload_inference_ms": 92.343,
+            "siglip_catalog_cache_misses": 0
+          }
+        }
+      ],
+      "exact_matches": 20,
+      "new_product_reads": 0,
+      "new_catalog_siglip_vectors": 0
+    }
+  }
+}

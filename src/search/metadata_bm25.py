@@ -7,6 +7,7 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter, defaultdict
+from heapq import nsmallest
 from typing import Any, Sequence
 
 _TOKEN = re.compile(r'[^\W_]+', re.UNICODE)
@@ -29,21 +30,25 @@ class BM25Index:
             for term, tf in bag.items():self.docs[term].append((index, tf))
         self.avglen = sum(self.doc_lens) / len(self.ids) if self.ids else 1
         self.positions = {pid: i for i, pid in enumerate(self.ids)}
+        avglen = self.avglen or 1
+        self.norms = [1.5 * (1 - 0.75 + 0.75 * length / avglen) for length in self.doc_lens]
+        total = len(self.ids)
+        self.idf = {term: math.log(1 + (total - len(rows) + 0.5) / (len(rows) + 0.5))
+                    for term, rows in self.docs.items()}
 
     def search(self, query: str, top_k: int = 20, *, allowed_ids: set[str] | None = None) -> list[str]:
         if top_k < 1: return []
-        n = len(self.ids)
         scores: dict[int, float] = defaultdict(float)
         allowed = ({self.positions[pid] for pid in allowed_ids if pid in self.positions}
                    if allowed_ids is not None else None)
         for term in set(tokenize(query)):
             posting = self.docs.get(term)
             if not posting: continue
-            df = len(posting)
-            idf = math.log(1+(n-df+0.5)/(df+0.5))
+            idf = self.idf[term]
             for idx, tf in posting:
                 if allowed is not None and idx not in allowed:
                     continue
-                norm = tf+1.5*(1-0.75+0.75*self.doc_lens[idx]/self.avglen)
+                norm = tf + self.norms[idx]
                 scores[idx] += idf*tf*2.5/norm
-        return [self.ids[i] for i, _ in sorted(scores.items(), key=lambda x:(-x[1], x[0]))[:top_k]]
+        best = nsmallest(top_k, scores.items(), key=lambda item: (-item[1], item[0]))
+        return [self.ids[i] for i, _ in best]

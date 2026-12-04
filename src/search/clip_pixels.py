@@ -45,9 +45,22 @@ class ClipPixels:
                 size = int(self.shortest * width / height), self.shortest
             left = (size[0] - self.crop_width) // 2
             top = (size[1] - self.crop_height) // 2
-            with image.resize(size, self.resample) as resized:
-                with resized.crop((left, top, left + self.crop_width, top + self.crop_height)) as cropped:
-                    pixels = np.asarray(cropped)
+            with self._resize_center(image, size, left, top) as cropped:
+                pixels = np.asarray(cropped)
             for channel in range(3):
                 row[channel] = self.normalized[pixels[:, :, channel], channel]
         return batch
+
+    def _resize_center(self, image: Image.Image, size: tuple[int, int], left: int, top: int) -> Image.Image:
+        width, height = image.size
+        right, bottom = left + self.crop_width, top + self.crop_height
+        if self.resample == Image.Resampling.BICUBIC and max(width, height) >= 2048 and (left or top):
+            # Use the original sampling grid when the crop maps to integer
+            # source edges. The Pillow box still samples across those edges.
+            x0, x1 = divmod(left * width, size[0]), divmod(right * width, size[0])
+            y0, y1 = divmod(top * height, size[1]), divmod(bottom * height, size[1])
+            if not any(edge[1] for edge in (x0, y0, x1, y1)):
+                return image.resize((self.crop_width, self.crop_height), self.resample,
+                                    box=(x0[0], y0[0], x1[0], y1[0]))
+        with image.resize(size, self.resample) as resized:
+            return resized.crop((left, top, right, bottom))

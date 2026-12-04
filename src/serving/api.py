@@ -214,12 +214,7 @@ async def _parse_search(request: Request) -> tuple[str, bytes | None, int]:
 async def search(request: Request):
     started = time.perf_counter()
     text, payload, top_k = await _parse_search(request)
-    image = _decode_upload(payload) if payload else None
-    try:
-        result = search_bridge.execute_search(query=text, image=image, top_k=top_k)
-    finally:
-        if image is not None:
-            image.close()
+    result = await search_bridge.run_uploaded_search(request, text, payload, top_k, _decode_upload)
     result["engine_latency_ms"] = result.get("latency_ms")
     result["latency_ms"] = round((time.perf_counter() - started) * 1000, 3)
     result["total_count"] = len(result["results"])
