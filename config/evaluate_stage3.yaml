@@ -37,7 +37,7 @@ experiments:
       - {name: ucb_c1.0, algorithm: ucb, epsilon: 0.1, ucb_c: 1.0}
   # python -m src.evaluation.stage3_experiments stage2   (needs: OMP_NUM_THREADS=1 python -m src.evaluation.stage2_candidates)
   # Same grid on the real Stage 2 (Two-Tower -> DeepFM) output. The current rerank.yaml
-  # setting (slots 2, pool 500, w 0.6, minmax) is the reference point = docs/stage12_eval.json.
+  # setting (slots 2, pool 500, w 0.6, minmax) is the reference point = docs/retrieval_ranking_eval.json.
   stage2_grid:
     sources: [stage2]
     exploration_slots: [1, 2]

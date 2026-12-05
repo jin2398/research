@@ -167,7 +167,7 @@ MAB 피드백은 자동입니다. 추천에서 보여준 탐색 상품을 클릭
 
 ```
 config/                  모든 설정 (코드 수정 없이 동작 변경)
-  stage12.yaml             추천 Stage 1·2 + serving.ranking_strategy
+  retrieval_ranking.yaml             추천 Stage 1·2 + serving.ranking_strategy
   rerank.yaml              Stage 3 (다양성, 신상품, MAB, 세션, Cold Start)
   search_full.yaml         CLIP 검색
   simulator.yaml           시뮬레이터 (페르소나 비율, 카테고리 구조, 행동 확률)
@@ -197,7 +197,7 @@ tests/                   단위·규격·속도 테스트
 **추천 알고리즘 교체** (전략 패턴, `src/recommendation/strategies.py`)
 
 ```yaml
-# config/stage12.yaml
+# config/retrieval_ranking.yaml
 serving:
   ranking_strategy: newest   # deepfm(기본) | similarity | newest(최신순) | popularity
 ```
@@ -226,7 +226,7 @@ Stage 1 후보 생성과 Stage 3 Re-ranking은 그대로 두고 Stage 2 정렬 �
 | 검색 | MRR / NDCG@10 (BM25 단독) | ≥ 0.55 / 0.50 | 0.9245 / 0.8751 | ✅ | 〃 |
 | 검색 | MRR / NDCG@10 (CLIP 단독, 전체 인덱스) | ≥ 0.55 / 0.50 | 0.6698 / 0.5612 | ✅ | 〃 |
 | 검색 | MRR@10 / NDCG@10 (이미지 단독, v9 재정렬) | ≥ 0.55 / 0.50 | 0.5423 / 0.3923 | ❌ | `docs/search_research/docs/search_improvement_20261127.md` (v9 test 500장) |
-| 추천 | Recall@300 | ≥ 0.30 | 0.2315 | ❌ | `docs/stage12_eval.json` (인기도 0.0758 대비 +205%) |
+| 추천 | Recall@300 | ≥ 0.30 | 0.2315 | ❌ | `docs/retrieval_ranking_eval.json` (인기도 0.0758 대비 +205%) |
 | 추천 | HitRate@50 | ≥ 0.20 | 0.2763 | ✅ | 〃 (Stage 1→2→3) |
 | 추천 | NDCG@50 | ≥ 0.08 | 0.0253 | ❌ | 〃 |
 | Ranking | AUC (DeepFM) | ≥ 0.70 | 0.7482 | ✅ | 〃 (인기도 0.6803) |
@@ -242,7 +242,7 @@ Stage 1 후보 생성과 Stage 3 Re-ranking은 그대로 두고 Stage 2 정렬 �
   이 수치가 라이브 API의 실측 성능과 같다고 보장하지는 않습니다 (`docs/guides/README_SEARCH_SETUP.md` 3절).
 - 이미지 단독 검색은 카탈로그 사진의 카테고리·색상·무늬 일치로 평가했습니다. v7→v8→v9 개선 과정과
   남은 차이(MRR 0.0077, NDCG 0.1077)는 `docs/search_research/docs/search_improvement_20261127.md`에 있습니다.
-- 미달 항목(Recall@300, NDCG@50)의 원인 분석은 `docs/stage12_report.md` 4-2절에 있습니다.
+- 미달 항목(Recall@300, NDCG@50)의 원인 분석은 `docs/retrieval_ranking_report.md` 4-2절에 있습니다.
 - 추천 지표는 2026-11-29 재측정값입니다. 베이스라인 대비 HitRate@50 (test 사용자 8,054명):
 
 | 전략 | HitRate@50 | NDCG@50 | Coverage | 인기도 대비 HitRate |
@@ -274,7 +274,7 @@ docker compose exec api python scripts/benchmark_api.py --calls 100 --save
 
 <!-- TODO: 시연 스크린샷(검색 3종, 추천, 대시보드 품질·A/B·CT 탭)을 docs/images/에 추가 -->
 
-**추천 API** — `GET /api/recommend?user_id=U00001&top_n=10` 실제 응답 (상품 일부 생략, `docs/guides/README_STAGE12.md`)
+**추천 API** — `GET /api/recommend?user_id=U00001&top_n=10` 실제 응답 (상품 일부 생략, `docs/guides/README_RETRIEVAL_RANKING.md`)
 
 ```json
 {
@@ -318,7 +318,7 @@ pytest                       # 규격·전략·시뮬레이터·Feature Store �
 - **macOS:** faiss와 torch가 각자 OpenMP를 불러와 충돌합니다. 로컬 실행 시
   `export KMP_DUPLICATE_LIB_OK=TRUE OMP_NUM_THREADS=1` 를 먼저 설정하세요 (Docker에서는 불필요).
 - `tests/test_storefront_html.py::test_demo_standalone_is_the_same_html`은 알려진 실패입니다
-  (실제 `data/recommendation_metrics.json`을 읽어 스냅샷과 달라짐, `docs/guides/README_STAGE12.md` 6절).
+  (실제 `data/recommendation_metrics.json`을 읽어 스냅샷과 달라짐, `docs/guides/README_RETRIEVAL_RANKING.md` 6절).
 - `tests/test_ct_monitor.py::test_training_bumps_version_once_and_records_history`도 실패합니다.
   `ct_monitor.py`가 재학습 결과 파일(`result.json`) 검증을 요구하도록 바뀌었는데
   (`docs/ct_training_contract.md`), 테스트의 가짜 학습 명령은 이 파일을 만들지 않습니다.
@@ -328,14 +328,14 @@ pytest                       # 규격·전략·시뮬레이터·Feature Store �
 | 이름 | 담당 모듈 | 주요 구현 | 지표 · 문서 |
 |---|---|---|---|
 | 문석민 | 멀티모달 검색 엔진 | `src/search/` CLIP 텍스트/이미지 인코더, 텍스트·이미지·하이브리드 검색, FAISS HNSW 인덱스, 이미지 재정렬 v9 | MRR · NDCG@10, 검색 API p95 · `docs/search_*.json`, `docs/search_research/` |
-| 문세은 | 추천 Stage 1·2 | `src/recommendation/two_tower.py`(Two-Tower + 오프라인 Item 임베딩 FAISS), `deepfm.py`(DeepFM CTR/CVR), `pipeline.py` | Recall@300 · AUC, 베이스라인 대비 개선율 · `docs/stage12_report.md` |
+| 문세은 | 추천 Stage 1·2 | `src/recommendation/two_tower.py`(Two-Tower + 오프라인 Item 임베딩 FAISS), `deepfm.py`(DeepFM CTR/CVR), `pipeline.py` | Recall@300 · AUC, 베이스라인 대비 개선율 · `docs/retrieval_ranking_report.md` |
 | 권진영 | Stage 3 Re-ranking · 세션 추천 | `src/recommendation/rerank.py` 카테고리 3연속 제한, Cold Start, 신상품 노출, MAB(UCB) 탐색 슬롯, 세션 GRU 인코더 | Coverage, HitRate@50 · NDCG@50 · `docs/stage3_report.md` |
 | 김신비 | API 서빙 · Feature Store | `src/serving/` FastAPI(`/api/search`, `/api/recommend`), Redis Feature Store, Docker Compose, 시뮬레이터 연동 | API 응답 규격, Feature Store 조회 속도 · `docs/api_latency.json` |
 | 신동욱 | A/B 테스트 · 대시보드 · CT | `src/dashboard/` Streamlit 대시보드, A/B 시뮬레이션·유의성 검정, `ct_*.py` CT 파이프라인 | A/B 리포트, README 총괄 · `docs/ab_validation_report.md`, `docs/ct_run_guide.md` |
 
 ## 8. 상세 문서
 
-- `docs/guides/README_STAGE12.md` — 추천 Stage 1·2 (Two-Tower, DeepFM)
+- `docs/guides/README_RETRIEVAL_RANKING.md` — 추천 Stage 1·2 (Two-Tower, DeepFM)
 - `docs/stage3_report.md` — Stage 3 Re-ranking 실험
 - `docs/guides/README_SEARCH_SETUP.md` — 검색 모듈
 - `docs/guides/README_검색병합.md` — 검색 v9 병합 · 검색 3종 점검 (`scripts/smoke_search.py`)

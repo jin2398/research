@@ -9,9 +9,9 @@ def batched_evaluation(batch_size: int = 4096):
         raise ValueError("batch_size must be a positive integer")
 
     import numpy as np
-    from src.evaluation import evaluate_stage12
+    from src.evaluation import evaluate_retrieval_ranking
 
-    original_ranker = evaluate_stage12.Ranker
+    original_ranker = evaluate_retrieval_ranking.Ranker
 
     class BatchedRanker(original_ranker):
         def predict(self, sparse, dense):
@@ -35,8 +35,8 @@ def batched_evaluation(batch_size: int = 4096):
                 ctr[start:end], cvr[start:end] = batch_ctr, batch_cvr
             return ctr, cvr
 
-    evaluate_stage12.Ranker = BatchedRanker
+    evaluate_retrieval_ranking.Ranker = BatchedRanker
     try:
         yield
     finally:
-        evaluate_stage12.Ranker = original_ranker
+        evaluate_retrieval_ranking.Ranker = original_ranker

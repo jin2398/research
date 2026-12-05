@@ -23,7 +23,7 @@ data/simulated_logs.csv
 # Mac venv (OMP_NUM_THREADS=1)
 .venv-mac/
 # Stage 2 후보 캐시 (python -m src.evaluation.stage2_candidates 로 재생성)
-artifacts/recommendation/stage12/stage2_test_candidates.npz
+artifacts/recommendation/retrieval_ranking/stage2_test_candidates.npz
 
 # GitHub 100MB 제한 초과 파일
 data/behavior_logs.csv

@@ -19,7 +19,7 @@ Data without leakage:
                only), labels = valid-period clicks
   test rows  : context = train + valid, labels = test-period clicks (reported AUC)
 
-    python -m src.recommendation.deepfm train --config config/stage12.yaml
+    python -m src.recommendation.deepfm train --config config/retrieval_ranking.yaml
 """
 
 from __future__ import annotations
@@ -38,13 +38,13 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-from .stage12_data import (SPLIT_TEST, SPLIT_TRAIN, SPLIT_VALID, EventLog, ItemTable,
-                           Stage12Config, UserContext, UserStates, item_popularity, set_seed)
+from .dataset import (SPLIT_TEST, SPLIT_TRAIN, SPLIT_VALID, EventLog, ItemTable,
+                      RetrievalRankingConfig, UserContext, UserStates, item_popularity, set_seed)
 from .two_tower import CandidateGenerator
 
 DEEPFM_FILE = "deepfm.pt"
 
-# fixed bucket edges for cross / context features (documented in docs/stage12_report.md)
+# fixed bucket edges for cross / context features (documented in docs/retrieval_ranking_report.md)
 SHARE_EDGES = [1e-9, 0.02, 0.05, 0.1, 0.2, 0.35, 0.5]
 PRICE_RATIO_EDGES = [0.5, 0.7, 0.85, 1.0, 1.2, 1.5, 2.0]
 RANK_EDGES = [5, 10, 20, 50, 100, 200]
@@ -220,7 +220,7 @@ class Ranker:
         self.blend = blend
 
     @classmethod
-    def load(cls, config: Stage12Config, items: ItemTable, popularity: np.ndarray) -> "Ranker":
+    def load(cls, config: RetrievalRankingConfig, items: ItemTable, popularity: np.ndarray) -> "Ranker":
         """저장된 체크포인트(deepfm.pt)로 서빙용 Ranker를 만드는 대체 생성자.
 
         API 서버는 시작할 때 학습된 모델을 파일에서 한 번 읽어야 한다. 그 과정은
@@ -274,7 +274,7 @@ def _subset(imp: Impressions, mask: np.ndarray) -> Impressions:
     return Impressions(**{k: getattr(imp, k)[mask] for k in Impressions.__dataclass_fields__})
 
 
-def train(config: Stage12Config) -> dict[str, Any]:
+def train(config: RetrievalRankingConfig) -> dict[str, Any]:
     started = time.perf_counter()
     p = config.deepfm
     set_seed(config.seed)
@@ -363,9 +363,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("command", choices=["train"])
-    parser.add_argument("--config", type=Path, default=Path("config/stage12.yaml"))
+    parser.add_argument("--config", type=Path, default=Path("config/retrieval_ranking.yaml"))
     args = parser.parse_args()
-    train(Stage12Config.from_yaml(args.config))
+    train(RetrievalRankingConfig.from_yaml(args.config))
 
 
 if __name__ == "__main__":

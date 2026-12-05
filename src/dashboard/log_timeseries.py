@@ -1,6 +1,6 @@
 """행동 로그 시계열: 학습 로그(일별)와 시뮬레이터 실시간 로그(분별)를 대시보드에 그린다.
 
-- 학습 로그: config/stage12.yaml 의 data.events_path (시뮬레이터로 만든 100만 건, 2025-01~03)
+- 학습 로그: config/retrieval_ranking.yaml 의 data.events_path (시뮬레이터로 만든 100만 건, 2025-01~03)
 - 실시간 로그: config/simulator.yaml 의 data.log_path (docker compose 의 simulator 가 계속 추가)
 
 실시간 영역은 st.fragment(run_every=...) 로 몇 초마다 그 부분만 다시 그린다.
@@ -93,7 +93,7 @@ def render_log_timeseries() -> None:
     st.divider()
     st.subheader("행동 로그 시계열")
     try:
-        training_path = _config_path("stage12.yaml", "events_path")
+        training_path = _config_path("retrieval_ranking.yaml", "events_path")
         live_path = _config_path("simulator.yaml", "log_path")
     except (OSError, KeyError, TypeError, yaml.YAMLError) as exc:
         st.error(f"로그 경로 설정을 읽을 수 없습니다: {exc}")
