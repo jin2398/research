@@ -226,11 +226,11 @@ Stage 1 후보 생성과 Stage 3 Re-ranking은 그대로 두고 Stage 2 정렬 �
 | 검색 | MRR / NDCG@10 (BM25 단독) | ≥ 0.55 / 0.50 | 0.9245 / 0.8751 | ✅ | 〃 |
 | 검색 | MRR / NDCG@10 (CLIP 단독, 전체 인덱스) | ≥ 0.55 / 0.50 | 0.6698 / 0.5612 | ✅ | 〃 |
 | 검색 | MRR@10 / NDCG@10 (이미지 단독, v9 재정렬) | ≥ 0.55 / 0.50 | 0.5423 / 0.3923 | ❌ | `docs/search_research/docs/search_improvement_20261127.md` (v9 test 500장) |
-| 추천 | Recall@300 | ≥ 0.30 | 0.2315 | ❌ | `docs/retrieval_ranking_eval.json` (인기도 0.0758 대비 +205%) |
-| 추천 | HitRate@50 | ≥ 0.20 | 0.2763 | ✅ | 〃 (Stage 1→2→3) |
-| 추천 | NDCG@50 | ≥ 0.08 | 0.0253 | ❌ | 〃 |
-| Ranking | AUC (DeepFM) | ≥ 0.70 | 0.7482 | ✅ | 〃 (인기도 0.6803) |
-| 추천 | Coverage | ≥ 0.20 | 0.2536 | ✅ | 〃 |
+| 추천 | Recall@300 | ≥ 0.30 | 0.2775 | ❌ | `docs/retrieval_ranking_eval.json` (인기도 0.0758 대비 +266%) |
+| 추천 | HitRate@50 | ≥ 0.20 | 0.2972 | ✅ | 〃 (Stage 1→2→3) |
+| 추천 | NDCG@50 | ≥ 0.08 | 0.0288 | ❌ | 〃 |
+| Ranking | AUC (DeepFM) | ≥ 0.70 | 0.7284 | ✅ | 〃 (인기도 0.6399) |
+| 추천 | Coverage | ≥ 0.20 | 0.2232 | ✅ | 〃 |
 | Re-ranking | 같은 카테고리 3연속 | 0건 | 0건 | ✅ | 〃 |
 | 서빙 | Feature Store 조회 p95 | ≤ 10ms | 0.995ms | ✅ | `GET /api/feature-store/latency` (1,000회) |
 | 서빙 | 추천 API p95 | ≤ 200ms | 84.4ms (신규 사용자 35.5ms) | ✅ | `docs/api_latency.json` |
@@ -243,14 +243,14 @@ Stage 1 후보 생성과 Stage 3 Re-ranking은 그대로 두고 Stage 2 정렬 �
 - 이미지 단독 검색은 카탈로그 사진의 카테고리·색상·무늬 일치로 평가했습니다. v7→v8→v9 개선 과정과
   남은 차이(MRR 0.0077, NDCG 0.1077)는 `docs/search_research/docs/search_improvement_20261127.md`에 있습니다.
 - 미달 항목(Recall@300, NDCG@50)의 원인 분석은 `docs/retrieval_ranking_report.md` 4-2절에 있습니다.
-- 추천 지표는 2026-11-29 재측정값입니다. 베이스라인 대비 HitRate@50 (test 사용자 8,054명):
+- 추천 지표는 2026-12-04 재측정값입니다 (Two-Tower v5, `docs/retrieval_ranking_report.md`). 베이스라인 대비 HitRate@50 (test 사용자 8,054명):
 
 | 전략 | HitRate@50 | NDCG@50 | Coverage | 인기도 대비 HitRate |
 |---|---|---|---|---|
 | 인기도 기반 (베이스라인) | 0.0995 | 0.0083 | 0.0007 | 1.00× |
-| Two-Tower 단독 (베이스라인) | 0.2482 | 0.0211 | 0.0380 | 1.49× |
-| Two-Tower + DeepFM | 0.2832 | 0.0275 | 0.2115 | 1.85× |
-| Two-Tower + DeepFM + Stage 3 (서비스) | 0.2763 | 0.0253 | 0.2536 | 1.78× |
+| Two-Tower 단독 (베이스라인) | 0.3008 | 0.0308 | 0.1209 | 3.02× |
+| Two-Tower + DeepFM | 0.3033 | 0.0313 | 0.1821 | 3.05× |
+| Two-Tower + DeepFM + Stage 3 (서비스) | 0.2972 | 0.0288 | 0.2232 | 2.99× |
 
 **응답 시간 측정 조건:** `docker compose up` 전체 실행 중(시뮬레이터 부하 포함), MacBook의
 Docker Desktop(Linux arm64 VM, CPU 8 / 메모리 4GB), HTTP 요청 전체 시간, 워밍업 10회 후 100회.
