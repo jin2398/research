@@ -1,8 +1,39 @@
 # Stage 3 Re-ranking & 세션 기반 실시간 추천 실험 리포트
 
-담당: 권진영 · 기준일: 2026-11-09 · 원자료: `docs/stage3_eval.json`, `docs/stage3_experiments.json`, `docs/session_encoder_report.json`
+담당: 권진영 · 기준일: 2026-11-09, 최종 결과 2026-12-05 갱신 · 원자료: `docs/retrieval_ranking_eval.json`, `docs/ndcg_ceiling.json`, `docs/stage3_eval.json`, `docs/stage3_experiments.json`, `docs/session_encoder_report.json`
 
-> **읽기 전 주의:** 이 리포트의 HitRate@50 / NDCG@50은 Stage 1(Two-Tower)·Stage 2(DeepFM)가 아직 연결되지 않은 상태에서, **인기도 후보** 또는 **세션 kNN 후보**를 Stage 2 대용으로 넣어 측정한 값이다. 최종 수치는 Stage 1/2 연결 후 같은 스크립트로 재측정한다 (6절).
+> **읽기 전 주의:** 0절이 최종 결과(Stage 1·2·3 전체 연결)다. 1~6절의 HitRate@50 / NDCG@50은 Stage 1·2가 연결되기 전, **인기도 후보** 또는 **세션 kNN 후보**를 Stage 2 대용으로 넣어 측정한 개발 기록이다.
+
+## 0. 최종 결과 (Two-Tower v5 → DeepFM → Stage 3, 2026-12-04 측정)
+
+출처: `docs/retrieval_ranking_eval.json` (test 사용자 8,054명, k = 50, 시드 42). 서비스 설정: 탐색 슬롯 1, 탐색 풀 500, UCB, 세션 가중치 w = 0.3, rank 정규화 (`config/rerank.yaml`).
+
+| 지표 | 목표 | Stage 1·2 (Stage 3 전) | **Stage 1·2·3 (서비스)** | 달성 |
+|---|---|---|---|---|
+| HitRate@50 | ≥ 0.20 | 0.3033 | **0.2972** | ✅ |
+| Coverage | ≥ 0.20 | 0.1821 | **0.2232** | ✅ |
+| NDCG@50 | ≥ 0.08 | 0.0313 | **0.0288** | ❌ |
+
+- **Stage 3의 역할:** Coverage를 0.1821 → 0.2232 (+22.6%)로 올려 목표를 넘긴다. Stage 3가 없으면 Coverage 목표에 미달한다. 대가는 HitRate −0.0061, NDCG −0.0025다.
+- **베이스라인 대비:** 인기도 추천(HitRate@50 0.0995, NDCG@50 0.0083, Coverage 0.0007) 대비 HitRate 2.99배, NDCG 3.47배.
+- **규칙 검증 (8,054개 목록):** 같은 카테고리 최대 연속 2 (위반 0개), 목록당 MAB 탐색 슬롯 1.0 (`is_exploration = true`, 상위 10개 안에 위치), 목록당 신상품 1.0, 세션 관심 사유 2,623건.
+- **응답 시간:** 재정렬 p95 6.8 ms, 추천 파이프라인 전체 p95 13.8 ms (`api_bench`, warm-up 10회 후 100회).
+
+### 0-1. NDCG@50 미달 분석: 데이터의 상한
+
+같은 프로토콜로 "모델이 아무리 좋아도 어디까지 가능한가"를 쟀다 (`python -m src.evaluation.ndcg_ceiling`, `docs/ndcg_ceiling.json`).
+
+| 기준 | HitRate@50 | NDCG@50 |
+|---|---|---|
+| 서비스 (Stage 1·2·3) | 0.2972 | 0.0288 |
+| 최근 본 상품 50개 그대로 추천 | 0.1564 | 0.0134 |
+| **오라클:** test 기간에 볼 카테고리를 미리 알고, 그 카테고리의 인기 상품 추천 | 0.3459 | **0.0382** |
+| 목표 | 0.20 | 0.08 |
+
+- 오라클은 미래 정보(test 기간 카테고리)를 쓰는 불가능한 조건인데도 NDCG@50이 0.0382로 목표의 절반이다.
+- test 기간에 이용한 상품 중 이전에 본 상품은 3.2%뿐이다(사용자의 21%만 재방문 상품이 있음). 시뮬레이터 사용자는 선호 카테고리 안에서 상품을 거의 무작위로 고르므로, **카테고리 수준의 관심은 맞힐 수 있어도 상품 단위 순위(NDCG)에는 구조적 한계**가 있다.
+- Stage 3 설정으로 NDCG를 올릴 수 있는지도 확인했다. Stage 2 후보(v4)에서 세션 가중치·정규화·탐색 슬롯 20개 조합(5-3절), 최근 본 상품 가산점, 최근 관심 카테고리 가산점 모두 Stage 2 원래 순서(NDCG 0.0271)보다 낮았다. Stage 3가 NDCG에서 잃는 몫은 0.002~0.003이고, 그 대가로 Coverage 목표를 달성한다.
+
 
 ## 1. Stage 3가 하는 일
 
@@ -113,7 +144,7 @@ Redis: 이력 수, 최근 클릭 ──────────┤
 - 세션 가중치를 0.3 → 0.6으로 올리면 HitRate@50이 0.1018 → 0.1150 (+13%) 오른다.
 - 탐색 슬롯 2개와 탐색 풀 500개는 Coverage를 2.5배 올리고, HitRate 손실은 0.003 이내다 (0.1152 → 0.1127).
 - 탐색 풀을 500 → 5000으로 키워도 Coverage는 0.005만 더 오른다. 탐색 상품의 품질(인기 상위)을 유지하기 위해 500을 기본값으로 정했다.
-- **채택한 기본값:** 탐색 슬롯 2, 탐색 풀 500, w = 0.6 (`config/rerank.yaml`)
+- 인기도 후보 기준 기본값은 탐색 슬롯 2, 탐색 풀 500, w = 0.6이었다. **실제 Stage 2 후보로 다시 고른 최종값은 5-3절**(슬롯 1, w = 0.3, rank 정규화)이다.
 
 ### 5-2. MAB 알고리즘 비교 (`stage3_experiments bandit`)
 
@@ -132,6 +163,22 @@ test 사용자를 첫 test 이벤트 시각 순으로 재생하면서, 탐색 �
 - UCB는 후반으로 갈수록 보상이 오르면서(학습 중) Coverage를 유지한다.
 - **채택한 기본값:** UCB. Coverage가 담당 목표 지표이고, 탐색 슬롯의 목적이 노출 다양화이기 때문이다.
 
+### 5-3. 실제 Stage 2 후보로 재조정 (`stage3_experiments stage2`)
+
+Stage 2 출력(v4 후보, `artifacts/recommendation/stage12/stage2_test_candidates.npz`)을 넣어 20개 조합을 다시 쟀다. 주요 행:
+
+| 탐색 슬롯 | w | 정규화 | HitRate@50 | NDCG@50 | Coverage |
+|---|---|---|---|---|---|
+| 1 | 0.0 | minmax | 0.2738 | 0.0256 | 0.2525 |
+| **1** | **0.3** | **rank** | **0.2737** | **0.0252** | **0.2504** |
+| 1 | 0.6 | rank | 0.2704 | 0.0246 | 0.2417 |
+| 2 | 0.0 | minmax | 0.2709 | 0.0251 | 0.2782 |
+| 2 | 0.6 | rank | 0.2673 | 0.0241 | 0.2678 |
+
+- DeepFM이 이미 세션 피처를 쓰기 때문에 세션 가중치를 0.6으로 올리면 HitRate가 약 0.003 떨어진다. rank 정규화는 w가 커져도 HitRate를 유지한다.
+- 탐색 슬롯 2는 Coverage를 +0.03 올리지만 HitRate가 −0.003 내려간다. Coverage는 슬롯 1로도 목표를 넘으므로 1을 쓴다.
+- **최종 채택:** 탐색 슬롯 1, w = 0.3, rank 정규화. w = 0이 아닌 0.3을 쓰는 이유는 실시간 세션 클릭을 추천에 반영하는 요구사항 때문이며, 비용은 HitRate −0.0001이다.
+
 ## 6. 응답 시간 (warm-up 10회 후 500회, 단건, CPU)
 
 | 구간 | p50 | p95 |
@@ -141,12 +188,12 @@ test 사용자를 첫 test 이벤트 시각 순으로 재생하면서, 탐색 �
 
 측정 환경: macOS (Apple, CPU 전용), Python 3.12, PyTorch 2.14. 추천 API 200ms 예산 중 Stage 3가 차지하는 부분은 약 6ms 이하다.
 
-## 7. 한계와 다음 단계
+## 7. 한계
 
-1. **후보 의존성:** HitRate@50 ≥ 0.20, NDCG@50 ≥ 0.08은 Stage 1/2 후보 품질에 좌우된다. 데이터 분석상 test 사용자의 21%가 이전에 본 상품을 다시 보며, 사용자별 "최근 본 상품 50개"만으로 HitRate@50 = 0.156이 나온다(인기도 0.0995). Stage 1 후보에 이 신호를 넣는 것을 Stage 1 담당과 논의한다.
-2. **Coverage 0.20:** Stage 3만으로는 0.10~0.12가 한계였다. 개인화된 Stage 2 후보가 들어오면 기본 목록 자체가 사용자마다 달라져 Coverage가 오른다. 재측정 후에도 부족하면 보너스 과제의 MMR을 추가한다.
-3. **재측정 방법:** `evaluate_stage3.py`의 후보 함수에 Stage 2 출력 `[(product_id, score)]`를 넣고 실행한다. 나머지 절차는 같다.
-4. **bandit 보상:** 시뮬레이션 보상은 카테고리 단위 대리 지표다. 운영에서는 API가 노출(`is_exploration = true`)과 클릭을 받아 `record_feedback`을 호출해야 한다.
+1. **NDCG@50 ≥ 0.08 미달:** 0-1절의 데이터 상한(오라클 0.0382) 때문이다. 시뮬레이터가 상품 단위 선택에 개인 취향(가격대·색상 등)을 더 강하게 반영하도록 바뀌면 다시 측정한다.
+2. **bandit 보상:** 오프라인 비교(5-2절)의 보상은 카테고리 단위 대리 지표다. 서비스에서는 API가 노출(`is_exploration = true`)과 클릭을 받아 `record_feedback`으로 실제 보상을 누적한다.
+3. **신상품 등록일:** 시뮬레이터 상품에 등록일이 없어 로그에 처음 등장한 시각을 쓴다 (1절).
+4. **세션 인코더:** GRU만 구현했다. 상품 단위 다음 클릭 적중이 0에 가까워(4절) Transformer로 바꿔도 이득이 작을 것으로 본다.
 
 ## 8. 재현 방법
 
@@ -159,7 +206,11 @@ python -m src.recommendation.session_encoder all
 python -m src.evaluation.evaluate_stage3
 # 3) Coverage 그리드 + bandit 비교 → docs/stage3_experiments.json
 python -m src.evaluation.stage3_experiments all
-# 4) 테스트
+# 4) 최종 결과(Stage 1·2·3) → docs/retrieval_ranking_eval.json
+python -m src.evaluation.evaluate_retrieval_ranking --config config/retrieval_ranking.yaml
+# 5) NDCG@50 데이터 상한 → docs/ndcg_ceiling.json
+python -m src.evaluation.ndcg_ceiling
+# 6) 테스트
 python -m unittest tests.test_stage3_session_eval tests.test_bandit_feedback -v
 python -m pytest tests/test_rerank.py
 ```

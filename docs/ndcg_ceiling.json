@@ -1,0 +1,18 @@
+{
+  "protocol": {
+    "config": "config/retrieval_ranking.yaml",
+    "users": 8054,
+    "k": 50,
+    "avg_truth_items": 9.34
+  },
+  "repeat_share": 0.0322,
+  "users_with_repeat": 0.2144,
+  "recent_history": {
+    "hit_rate_at_50": 0.1564,
+    "ndcg_at_50": 0.0134
+  },
+  "oracle_category_popular": {
+    "hit_rate_at_50": 0.3459,
+    "ndcg_at_50": 0.0382
+  }
+}
