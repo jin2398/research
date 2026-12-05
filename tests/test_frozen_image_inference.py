@@ -2,6 +2,7 @@
 
 import subprocess
 import sys
+from pathlib import PurePosixPath
 
 import pytest
 
@@ -24,3 +25,19 @@ assert callable(FrozenImageRuntime.search)
 """
     result = subprocess.run([sys.executable, "-c", check], capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr
+
+
+def test_windows_checkpoint_paths_are_comparable_on_linux(monkeypatch):
+    from src.search import frozen_image_assets
+
+    monkeypatch.setattr(frozen_image_assets, "Path", PurePosixPath)
+    actual = frozen_image_assets.canonical_inputs({
+        r"C:\work\scripts\experiment_image_joint_visual_attributes.py": "source-hash",
+        r"artifacts\search\clip_hnsw_full\products.index": "index-hash",
+        "docs/search_image_joint_visual_attributes_20261130.json": "report-hash",
+    })
+    assert actual == {
+        "scripts/experiment_image_joint_visual_attributes.py": "source-hash",
+        "artifacts/search/clip_hnsw_full/products.index": "index-hash",
+        "docs/search_image_joint_visual_attributes_20261130.json": "report-hash",
+    }

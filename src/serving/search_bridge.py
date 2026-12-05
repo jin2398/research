@@ -192,6 +192,9 @@ def execute_search(query: str = '', image: Path | Image.Image | SearchUploadPhot
                 'latency_ms':round((perf_counter() - started) * 1000, 3),
                 'notice':'실제 인덱스 검색 결과입니다. 상품 이미지는 별도 이미지 폴더가 필요합니다.'} | diagnostics
     except HTTPException: raise
+    except FileNotFoundError as exc:
+        missing = Path(exc.filename).name if exc.filename else '알 수 없는 파일'
+        raise HTTPException(503, f'검색 모델 또는 상품 사진 파일이 없습니다: {missing}') from exc
     except Exception as exc:
         raise HTTPException(500, f'검색 처리 중 오류: {exc}') from exc
 

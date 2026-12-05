@@ -13,5 +13,6 @@ scipy==1.18.1
 pillow==13.0.0
 faiss-cpu==1.15.1
 transformers==4.57.6
+onnxruntime==1.32.0
 requests==2.34.2
 filelock>=3.16,<4
