@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from src.search import frozen_image_inference as inference
 
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import numpy as np
 import torch
@@ -36,8 +36,9 @@ def canonical_inputs(inputs):
     files = {}
     module = JOINT_SOURCE.name
     for name, digest in inputs.items():
-        path = Path(name)
-        if path.is_absolute() and path.parent.name == "scripts" and path.name == module:
+        path = Path(name.replace("\\", "/"))
+        absolute = path.is_absolute() or PureWindowsPath(name).is_absolute()
+        if absolute and path.parent.name == "scripts" and path.name == module:
             path = Path("scripts") / module
         key = path.as_posix()
         if key in files:

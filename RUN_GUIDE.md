@@ -30,6 +30,18 @@ Docker Desktop이 없어도 실행할 수 있습니다. 내 환경에 맞는 방
 
 ## A. Docker Desktop
 
+### 개선 이미지 검색 준비 (Windows·Mac 공통)
+
+Docker의 사진 단독 검색은 `frozen_reference` 개선 모델을 기본으로 선택합니다. 컨테이너에서는 Windows 실행 파일 없이 CPU의 PyTorch와 ONNX Runtime을 사용합니다.
+
+1. [검색 모델 파일 목록](docs/guides/search_frozen_assets.txt)에 적힌 파일 약 5.2GB를 받아 저장소 루트 기준으로 같은 경로에 둡니다. 모델 파일은 Git 저장소와 별도로 전달합니다. 추천용 행동 로그는 위 공통 준비 절차대로 받습니다.
+2. 기존 상품 원본 사진 폴더를 재사용합니다. 폴더 내부에 `010/`, `011/`처럼 상품 ID 앞 세 자리별 하위 폴더가 있어야 합니다. 기본 위치가 `data/product_images`가 아니면 프로젝트 루트의 `.env`에 `SEARCH_IMAGE_HOST_DIR`를 지정합니다. 예를 들어 Mac은 `SEARCH_IMAGE_HOST_DIR=/Users/me/research_image/images`, Windows는 `SEARCH_IMAGE_HOST_DIR=E:/research_image/images` 형식입니다.
+3. 아래 명령으로 실행하고 `http://localhost:8000/docs`의 `POST /api/search`에 `mode=image`와 사진을 제출합니다. `method`가 `clip_image_frozen_reference_staging`이고 상품이 반환되면 개선 모델이 동작합니다. 텍스트 입력 없이 사진만 제출하세요.
+
+기존 v9로 실행해야 하면 `.env`에 `SEARCH_IMAGE_RANKER=v9`와 `SEARCH_IMAGE_BACKEND=torch`를 설정한 뒤 `docker compose up -d --force-recreate api`를 실행합니다. 기본값으로 돌아가려면 두 설정을 제거하고 같은 명령으로 API를 다시 만듭니다.
+
+### 전체 시스템 실행
+
 1. [Docker Desktop](https://www.docker.com/products/docker-desktop/)을 설치하고 실행합니다.
 2. Settings → Resources → Memory를 **4GB 이상**으로 설정합니다 (과제 권장 8GB).
 3. 실행:

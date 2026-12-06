@@ -31,6 +31,11 @@ services:
     environment:
       REDIS_URL: redis://redis:6379/0
       PRELOAD_MODELS: "1"
+      SEARCH_IMAGE_RANKER: ${SEARCH_IMAGE_RANKER:-frozen_reference}
+      SEARCH_IMAGE_BACKEND: ${SEARCH_IMAGE_BACKEND:-onnx}
+      SEARCH_FROZEN_FASHION_BACKEND: shared_prefix
+      SEARCH_FROZEN_PREFIX_BACKEND: torch
+      SEARCH_IMAGE_ROOT: /app/search-images
       # torch·faiss 스레드 수. 기본값(CPU 전체)은 서로 경합해 추천 p95가 200ms를 넘었다 (README 5절)
       OMP_NUM_THREADS: "4"
       MKL_NUM_THREADS: "4"
@@ -40,6 +45,7 @@ services:
       - ./data:/app/data
       - ./artifacts:/app/artifacts
       - ./docs:/app/docs
+      - ${SEARCH_IMAGE_HOST_DIR:-./data/product_images}:/app/search-images:ro
       - ./config:/app/config      # 설정 변경 후 docker compose restart api 로 반영
     depends_on:
       redis:

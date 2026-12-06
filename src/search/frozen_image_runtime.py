@@ -95,6 +95,10 @@ class FrozenImageRuntime:
         self.processor = CLIPImageProcessor.from_pretrained(model_dir, local_files_only=True)
         self.clip_pixels = ClipPixels.from_processor(self.processor)
         self.prefix_backend = training["frozen_prefix_backend"]
+        # Cache identities describe the backend that generated the stored features.
+        self.inference_prefix_backend = os.environ.get("SEARCH_FROZEN_PREFIX_BACKEND", self.prefix_backend)
+        if self.inference_prefix_backend not in {"torch", "openvino"}:
+            raise ValueError("SEARCH_FROZEN_PREFIX_BACKEND must be torch or openvino")
         self.prefix = inference._VisionPrefix(self.clip.vision_model).eval()
         self.prefix_requests = {}
         self.shared_fashion_prefix = os.getenv("SEARCH_FROZEN_FASHION_BACKEND", "torch") == "shared_prefix"
@@ -244,7 +248,7 @@ class FrozenImageRuntime:
         return {row: self.visual_cache[row] for row in wanted} | {UPLOAD: full}, {UPLOAD: crop}
 
     def infer_prefix(self, pixels):
-        if self.prefix_backend == "torch":
+        if self.inference_prefix_backend == "torch":
             return self.prefix(pixels).numpy()
         import openvino as ov
 
